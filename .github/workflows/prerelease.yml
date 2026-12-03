@@ -13,7 +13,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate version
         run: test "${GITHUB_REF_NAME#v}" = "$(cat VERSION)"
       - name: Build installation package
