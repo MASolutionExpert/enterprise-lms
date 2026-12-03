@@ -1,0 +1,45 @@
+name: Promote approved commit to stable
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Exact tested prerelease tag, e.g. v0.1.0-alpha.1'
+        required: true
+        type: string
+      approval_reference:
+        description: 'Link to owner acceptance issue after real-server test'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  promote:
+    environment: production-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRE: ${{ inputs.prerelease }}
+      APPROVAL: ${{ inputs.approval_reference }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify approval configuration and source
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/environments/production-release" > /tmp/environment.json
+          python3 -c 'import json; e=json.load(open("/tmp/environment.json")); assert any(r.get("type")=="required_reviewers" and r.get("reviewers") for r in e.get("protection_rules",[])), "Required reviewer must be configured before stable release"'
+          python3 -c 'import re,os; assert re.fullmatch(r"v\d+\.\d+\.\d+-(alpha|beta|rc)\.\d+",os.environ["PRE"]); assert os.environ["APPROVAL"].startswith("https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/issues/")'
+          test "$(gh release view "$PRE" --json isPrerelease --jq '.isPrerelease')" = true
+          stable="${PRE%%-*}"
+          sha="$(git rev-list -n 1 "$PRE")"
+          git config user.name 'Enterprise LMS Release Automation'
+          git config user.email 'lms-automation@users.noreply.github.com'
+          git tag -a "$stable" "$sha" -m "Owner-approved stable promotion of $PRE"
+          git push origin "$stable"
+          mkdir -p dist
+          gh release download "$PRE" --dir dist
+          printf 'Approved on real server: %s\nSource prerelease: %s\nImmutable commit: %s\n' "$APPROVAL" "$PRE" "$sha" > /tmp/notes.md
+          gh release create "$stable" dist/* --title "$stable" --notes-file /tmp/notes.md

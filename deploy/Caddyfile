@@ -1,0 +1,15 @@
+{$PUBLIC_DOMAIN} {
+    encode zstd gzip
+    header {
+        -Server
+        Referrer-Policy "same-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
+    handle_path /static/* {
+        root * /srv/static
+        file_server
+    }
+    handle {
+        reverse_proxy api:3000
+    }
+}

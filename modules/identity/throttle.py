@@ -25,6 +25,6 @@ def allow_attempt(value, limit):
 
 def allow_login(request, phone):
     ip = request.META.get("REMOTE_ADDR", "unknown")
-    ip_allowed = allow_attempt(f"ip:{ip}", 50)
-    phone_allowed = allow_attempt(f"phone:{phone}", 10)
-    return ip_allowed and phone_allowed
+    if not allow_attempt(f"ip:{ip}", 50):
+        return False
+    return allow_attempt(f"phone:{phone}", 10)

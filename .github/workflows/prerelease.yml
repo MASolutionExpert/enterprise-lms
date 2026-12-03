@@ -1,0 +1,27 @@
+name: Tested prerelease
+on:
+  push:
+    tags: ['v*-alpha.*', 'v*-beta.*', 'v*-rc.*']
+permissions:
+  contents: read
+jobs:
+  validate:
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate version
+        run: test "${GITHUB_REF_NAME#v}" = "$(cat VERSION)"
+      - name: Build installation package
+        run: |
+          mkdir -p dist
+          git archive --format=tar.gz --prefix=enterprise-lms/ --output="dist/enterprise-lms-${GITHUB_REF_NAME}.tar.gz" HEAD
+          (cd dist && sha256sum *.tar.gz > SHA256SUMS)
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --prerelease --title "$GITHUB_REF_NAME" --notes-file docs/PHASE-1.md

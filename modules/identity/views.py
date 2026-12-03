@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
 from django.db import connection
@@ -82,4 +83,4 @@ def health(request):
             cursor.fetchone()
     except Exception:
         return JsonResponse({"status": "unavailable"}, status=503)
-    return JsonResponse({"status": "ok", "version": "0.1.0-alpha.1"})
+    return JsonResponse({"status": "ok", "version": settings.RELEASE_VERSION})

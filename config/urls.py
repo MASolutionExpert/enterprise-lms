@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import JsonResponse
 from django.urls import path
 
@@ -10,7 +11,7 @@ urlpatterns = [
     path(
         "",
         lambda request: JsonResponse(
-            {"name": "Enterprise LMS", "phase": 1, "version": "0.1.0-alpha.1"}
+            {"name": "Enterprise LMS", "phase": 1, "version": settings.RELEASE_VERSION}
         ),
     ),
     path("health/", views.health),

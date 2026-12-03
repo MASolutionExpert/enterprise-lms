@@ -1,0 +1,44 @@
+# معماری و نقشه راه
+
+## تصمیم‌های پایه
+
+برای هسته، Django LTS انتخاب شد: authentication، password hashing، CSRF، migration و admin بر ابزار نگهداری‌شده متکی هستند. API با DRF، persistence با PostgreSQL و deployment با Docker Compose/Gunicorn/Caddy است. modular monolith برای شروع، مرز دامنه‌ای مستقل را بدون هزینه microserviceهای زودهنگام فراهم می‌کند.
+
+ماژول‌های فعلی: `identity`، `organizations`، `access`، `audit`؛ ماژول‌های بعدی: `integrations`، `courses`، `enrollments`، `webinars`، `assessments`، `reports`.
+
+ساختار نهایی مسیرها و UI ممکن است با نیازهای تکمیلی اصلاح شود؛ backend، migration و test قبل از UI الزام ثابت است.
+
+## مدل دسترسی
+
+`User -> Grant(user, organization, role, resource_type, resource_id) -> Role -> Capability`
+
+Role با organization خالی، template قابل استفاده در چند سازمان است؛ role با organization مشخص فقط برای همان سازمان قابل تخصیص است. grant همیشه سازمان دارد، حتی اگر role template باشد. مجوز scoped هر بار از database خوانده می‌شود؛ لغو grant بلافاصله مؤثر است.
+
+مرکز policy در `modules/access/policy.py` است. capability ناشناخته، کاربر anonymous/inactive، سازمان inactive، role/grant inactive و scope نامعتبر همگی deny می‌شوند. superadmin برای capability شناخته‌شده دسترسی سراسری دارد، اما به سازمان inactive دسترسی عملیاتی نمی‌گیرد.
+
+course-scoped grant تنها روی UUID مشخص عمل می‌کند و organization-wide را فعال نمی‌کند. سازمان-wide permission روی دوره‌های همان سازمان ارث می‌رسد. در فاز دوره، policy باید organization واقعی دوره را از database دریافت کند؛ UUID دریافتی از client قابل اعتماد نیست.
+
+قیدهای database جلوی scope ناقص و grant تکراری را می‌گیرند. تطابق سازمان role/grant در service/model و در policy دفاعی بررسی می‌شود؛ در PostgreSQL فعلاً trigger یا RLS نداریم. دسترسی سازمانی **application-level** است؛ هر endpoint جدید باید integration test منفی cross-tenant داشته باشد. این نسخه مجوز delegation مدیریتی به اپراتور نمی‌دهد؛ grantها فقط در پنل superadmin تغییر می‌کنند.
+
+## فازها و شرط تحویل
+
+| فاز | خروجی | معیار اصلی پذیرش |
+|---|---|---|
+| ۱ | هسته، PostgreSQL، RBAC، superadmin، نصب و CI/release | نصب تازه، scope isolation، backup، عدم دسترسی اپراتور به admin کل |
+| ۲ | تنظیمات رمزنگاری‌شده providerها، SMS واقعی/OTP، پنل‌های اصلی و delegation امن | OTP واقعی، تک‌مصرفی، محدودیت‌ها و role/scope enforcement |
+| ۳ | دوره، enrollment، شماره تکی/لیست/Excel و dashboard learner | فقط شماره مجاز دوره را می‌بیند؛ duplicate/error گزارش می‌شود |
+| ۴ | PlugNMeet، لینک حفاظت‌شده، join token و حضور قابل اتکا | تست روی سرور واقعی PlugNMeet، webhook verification و replay/idempotency |
+| ۵ | انتخاب و integration موتور آزمون معتبر، question bank، attempts و نمره | آزمایش نمره‌دهی، زمان سرور، autosave، منع پاسخ زودهنگام و duplicate submission |
+| ۶ | گزارش حضور/نمره و Excel با privacy و formula protection | reconcile رویدادها و export مطابق scope اپراتور |
+| ۷ | مرحله آخر: cleanup، hardening، performance، restore و مستندات کامل | تأیید مالک، آزمون بار/restore و release پایدار نهایی |
+
+هر ردیف فقط با تأیید صریح مالک شروع می‌شود؛ stable یک فاز به معنای LMS کامل نیست. انتخاب نهایی موتور آزمون در آغاز فاز ۵ با بررسی maintenance، license و integration انجام می‌شود. «بدون ایراد» تضمین مطلق ممکن نیست؛ معیار، تست‌های اثبات‌پذیر و موتور معتبر نگهداری‌شده است.
+
+## سیاست integration و داده
+- secretهای PlugNMeet و SMS در فاز ۲ encrypted-at-rest با کلید خارجی deployment ذخیره می‌شوند؛ در این فاز هیچ secret provider در database نداریم.
+- API خارجی از backend فراخوانی می‌شود؛ کلید به UI یا learner نمی‌رود.
+- شبکه backend فعلی internal است؛ پیش از SMS/PlugNMeet، egress کنترل‌شده اضافه شود، بدون public کردن PostgreSQL یا پورت مستقیم backend.
+- OTP برای شماره فاقد enrollment پاسخ عمومی می‌دهد ولی حساب/کلاس مجاز ایجاد نمی‌کند؛ ارسال انبوه و هزینه پیامک کنترل شود.
+- نام ورودی آزمون نباید هویت تلفنی تأییدشده را تغییر دهد؛ survey پیش از آزمون فقط تکمیل profile است.
+- حضور، جلسه رسانه‌ای و attempt آزمون رکوردهای مستقل با foreign key به enrollment و organization خواهند داشت.
+- شماره‌های import شده و نام‌ها داده شخصی هستند؛ retention، رضایت و دسترسی گزارش قبل از production نهایی تعیین شود.

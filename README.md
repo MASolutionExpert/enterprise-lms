@@ -1,0 +1,83 @@
+# سامانه آموزش سازمانی
+
+**وضعیت: فاز ۱ — پیش‌نسخه `v0.1.0-alpha.1`، نه یک LMS کامل.**
+
+این پروژه از پایه با backend واقعی، PostgreSQL و دسترسی سازمانی ساخته می‌شود. توسعه هر فاز بعدی فقط با تأیید مالک ادامه دارد. مرجع الزام‌آور کار تمام ایجنت‌ها: [AGENTS.md](AGENTS.md).
+
+## قابلیت‌های فعلی
+- modular monolith با Django 5.2 LTS و API نسخه‌دار؛ دیتابیس PostgreSQL 17.
+- هویت تلفنی canonical E.164 با ارقام فارسی/عربی، password hash و کاربران بدون رمز برای توسعه OTP.
+- سازمان، capability، نقش template/اختصاصی و grant با محدوده سازمان یا UUID دوره.
+- مجوزهای scope-aware و deny-by-default؛ فعال‌بودن کاربر/سازمان/نقش/grant همگی بررسی می‌شوند.
+- پنل superadmin واقعی و فارسی در `/admin/`؛ مدیریت کاربران، سازمان‌ها، نقش‌ها و grantها.
+- login/logout مدیریتی با CSRF، session و rate limit قفل‌شده در PostgreSQL؛ API مشاهده هویت و context سازمان.
+- audit مدیریتی و health check واقعی دیتابیس؛ نصب container، TLS، backup و pipeline انتشار.
+
+**هنوز وجود ندارد:** پنل اختصاصی اپراتور و learner، OTP پیامکی، دوره و import Excel، اتصال عملیاتی PlugNMeet، آزمون، گزارش حضور و نمره. مسیرهای نمایشی یا داده ساختگی برای آنها ساخته نشده است.
+
+## نصب روی سرور واقعی
+
+پیش‌نیاز: **Ubuntu 24.04 amd64/arm64**، دسترسی sudo، یک دامنه با رکورد DNS صحیح، پورت‌های TCP 80/443 آزاد و اینترنت برای دریافت image/dependencyها. برآورد اولیه فاز هسته: ۲ vCPU، ۴ GB RAM و ۲۰ GB دیسک؛ سرور PlugNMeet جداست و منابع رسانه‌ای به این عدد اضافه می‌شود.
+
+بسته release را دانلود و checksum را بررسی کنید، سپس روی **سرور خودتان**:
+
+```sh
+sha256sum -c SHA256SUMS
+tar -xzf enterprise-lms-v0.1.0-alpha.1.tar.gz
+cd enterprise-lms
+sudo sh scripts/install.sh
+```
+
+installer، در صورت نبودن، Docker و Compose را از بسته‌های Ubuntu نصب می‌کند؛ کلید تصادفی و رمز دیتابیس را در `.env` با permission 600 می‌سازد؛ دیتابیس، migration، seed، static files، Gunicorn و Caddy را راه‌اندازی می‌کند. در پایان شماره و رمز superadmin به‌صورت interactive دریافت می‌شود. هیچ رمز پیش‌فرض مشترکی وجود ندارد.
+
+دامنه‌ای که وارد کرده‌اید با HTTPS به پنل متصل می‌شود؛ مسیر پنل `/admin/` است. دریافت certificate به DNS و دسترسی پورت‌ها وابسته است. installer بدون DNS یا با تداخل پورت تضمین نمی‌شود. health داخلی backend از certificate عمومی مستقل است؛ دریافت موفق certificate را جدا بررسی کنید.
+
+برای شماره مدیریتی در فرم Django admin، شماره canonical مانند `+989121234567` وارد کنید. API login شماره فارسی/محلی را نیز نرمال می‌کند. password login learner عمداً غیرفعال است.
+
+در تنظیمات TLS، HSTS با includeSubDomains و preload فعال است؛ دامنه‌ای اختصاصی انتخاب کنید که تمام زیر‌دامنه‌هایش HTTPS داشته باشند. درخواست ثبت در فهرست preload مرورگر خودکار انجام نمی‌شود.
+
+## استفاده از هسته مدیریتی
+1. با superadmin سازمان ایجاد کنید.
+2. کاربر اپراتور با `is_staff=true` و `is_superuser=false` بسازید.
+3. grant فعال برای کاربر، سازمان و نقش `operator` ایجاد کنید.
+4. برای scope سازمانی، `resource_type=organization` و `resource_id` خالی بماند.
+5. scope دوره در policy پیاده شده و تست دارد؛ تا ساخت مدل دوره در فاز ۳ به UUID دلخواه grant ندهید.
+
+اپراتور به Django admin سراسری دسترسی ندارد. API مدیریتی موجود است؛ پنل اختصاصی و مدیریت delegation بدون افزایش دسترسی در فاز ۲ ساخته می‌شود. نقش template `learner` هیچ مجوز سازمانی ندارد؛ دسترسی learner در آینده فقط از enrollment مشتق می‌شود، نه این نقش.
+
+## API موجود
+| مسیر | رفتار |
+|---|---|
+| `GET /health/` | اتصال واقعی PostgreSQL و version؛ 503 هنگام خرابی |
+| `GET /api/v1/auth/csrf/` | CSRF cookie و token |
+| `POST /api/v1/auth/management/login/` | JSON شامل phone/password؛ مدیریت، نه learner |
+| `POST /api/v1/auth/logout/` | logout با CSRF |
+| `GET /api/v1/me/` | هویت session فعلی |
+| `GET /api/v1/organizations/{uuid}/context/` | نیازمند organization.read در همان سازمان |
+
+برای درخواست‌های POST از همان origin، CSRF token را در `X-CSRFToken` و session cookie را همراه درخواست ارسال کنید. CORS عمومی، password token دائمی و bearer بدون انقضا فعال نشده است.
+
+## backup و ارتقا
+
+```sh
+sudo sh scripts/backup.sh
+sudo sh scripts/upgrade.sh
+```
+
+ارتقا را در همان پوشه deployment انجام دهید و `.env` و volumeها را نگه دارید. backup شامل دیتابیس است؛ `.env` و تنظیمات deployment را جداگانه رمزگذاری و خارج از سرور نگهداری کنید. `docker compose down -v` ممنوع است. بازگردانی دستی و جزئیات downtime در [راهنمای عملیات](docs/OPERATIONS.md).
+
+## توسعه و انتشار
+
+برای توسعه به Python 3.13، uv و PostgreSQL واقعی نیاز است. environmentهای دیتابیس و secret را از مسیر امن تنظیم کنید؛ `.env` با Django به‌صورت خودکار load نمی‌شود و فقط Compose آن را به container منتقل می‌کند.
+
+```sh
+uv sync --frozen
+uv run python manage.py migrate
+uv run python manage.py seed_access
+uv run python manage.py test
+uv run ruff check .
+```
+
+CI شامل PostgreSQL واقعی، lint/format، deployment security checks، consistency migration، dependency audit، secret scan و Docker build است. tagهای prerelease فقط پس از عبور همه gateها release تولید می‌کنند. مراحل گردش کار در [RELEASE-POLICY.md](docs/RELEASE-POLICY.md).
+
+مخزن عمومی است، اما انتخاب مجوز انتشار/بهره‌برداری هنوز توسط مالک انجام نشده است؛ عمومی‌بودن مخزن به‌تنهایی license متن‌باز نیست.
