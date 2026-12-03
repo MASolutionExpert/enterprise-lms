@@ -41,7 +41,8 @@ jobs:
           DJANGO_SECURE_SSL_REDIRECT: 'true'
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run python manage.py migrate --noinput
-      - run: uv run python manage.py test --verbosity 2
+      - run: uv run python manage.py test tests --noinput --verbosity 2
+      - run: (cd static/vendor && sha256sum -c SHA256SUMS)
       - run: uv export --frozen --no-dev --no-header --format requirements-txt --output-file /tmp/requirements.txt && diff requirements.txt /tmp/requirements.txt
       - run: uv run pip-audit --require-hashes -r requirements.txt
       - run: docker build -t enterprise-lms:ci .

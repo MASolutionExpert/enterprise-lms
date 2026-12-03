@@ -14,6 +14,7 @@
 | SMS کاوه‌نگار | SDK PyPI 1.1.2 — رد نسخه فعلی | release سال ۲۰۱۸، نبود timeout در requests.post و repr شامل API key؛ source مخزن جدید این موارد را اصلاح کرده ولی release PyPI یکسان نیست |
 | SMS transport | Requests نگهداری‌شده + adapter کوچک مطابق protocol رسمی | timeout، بررسی TLS، مقصد ثابت، عدم retry ارسال و عدم افشای خطای provider؛ تا release مناسب SDK منتشر شود؛ glue است نه موتور SMS مستقل |
 | شماره تلفن | phonenumbers موجود — استفاده | canonical E.164 و اعتبارسنجی؛ تغییر غیرضروری schema user انجام نمی‌شود |
+| صف ارسال | django-q2 1.11.1 — استفاده | ORM broker روی PostgreSQL، signed tasks، worker همان monolith؛ جداسازی زمان پاسخ ورود از network SMS. task فقط device ID/challenge دارد و OTP خام در صف نیست |
 
 ## بررسی source
 - django-allauth: BaseConfirmAuthenticationCodeProcess.generate_code مقدار self.state['code'] را ذخیره می‌کند.
@@ -38,3 +39,4 @@ UI framework، فرم/validation، رمزنگاری، session و کنترل‌ه
 - https://getbootstrap.com/docs/5.3/getting-started/rtl/
 
 live SMS بدون کلید و template مالک هنوز آزمایش نشده است؛ fake/console adapter وارد runtime نمی‌شود.
+برای queue، SignedPackage و امضای پیش از deserialize و max_attempts بررسی شد. محتوای موقت ارسال با Fernet در device نگهداری و هنگام claim پاک می‌شود؛ verification فقط hash است. ارسال ambiguous/crashed خودکار retry نمی‌شود تا پیامک تکراری ساخته نشود. صف توسعه داخلی و worker از همان source/image است، نه microservice مستقل. منبع: https://django-q2.readthedocs.io/

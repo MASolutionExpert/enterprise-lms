@@ -8,7 +8,7 @@ test "$(cat VERSION)" = "${tag#v}"
 uv run ruff check .
 uv run ruff format --check .
 uv run python manage.py makemigrations --check --dry-run
-uv run python manage.py test
+uv run python manage.py test tests --noinput
 git diff --check
 git add -A
 git diff --cached --name-only | python3 -c 'import sys; paths=sys.stdin.read().splitlines(); sys.exit(1 if any(p == ".env" or (p.startswith(".env.") and p != ".env.example") or p.startswith("backups/") for p in paths) else 0)'

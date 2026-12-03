@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}پنل | آموزش سازمانی{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.rtl.min.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/app.css' %}">
+  <script src="{% static 'portal/app.js' %}" defer></script>
+</head>
+<body class="portal-body">
+  <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+  <aside id="sidebar" class="sidebar">
+    <a href="{% url 'portal:dashboard' %}" class="brand brand-light"><span class="brand-mark" aria-hidden="true">آ</span><span>آموزش سازمانی<small>{% if request.user.is_superuser %}پنل سوپرادمین{% elif request.user.is_staff %}پنل سازمان{% else %}پنل فراگیر{% endif %}</small></span></a>
+    <p class="nav-caption">فضای کاری</p>
+    <nav aria-label="منوی اصلی">
+      <a class="nav-item" href="{% url 'portal:dashboard' %}"><span aria-hidden="true">⌂</span> نمای کلی</a>
+      {% if organization %}
+      <a class="nav-item" href="{% url 'portal:organization' organization.pk %}"><span aria-hidden="true">◈</span> {{ organization.name }}</a>
+      {% if 'users.manage' in caps %}<a class="nav-item" href="{% url 'portal:members' organization.pk %}"><span aria-hidden="true">◎</span> اعضای سازمان</a>{% endif %}
+      {% if 'roles.manage' in caps %}<a class="nav-item" href="{% url 'portal:roles' organization.pk %}"><span aria-hidden="true">▤</span> نقش‌ها و مجوزها</a><a class="nav-item" href="{% url 'portal:access' organization.pk %}"><span aria-hidden="true">◇</span> دسترسی‌های تخصیص‌یافته</a>{% endif %}
+      {% endif %}
+      {% if request.user.is_superuser %}<a class="nav-item" href="{% url 'portal:integrations' %}"><span aria-hidden="true">⚙</span> تنظیمات اتصال‌ها</a><a class="nav-item" href="/admin/"><span aria-hidden="true">▣</span> مدیریت داخلی Django</a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom"><span class="pill dark-pill">فاز دوم · پیش‌انتشار</span><p>کنترل دسترسی سازمانی<br>و زیرساخت ورود امن</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="topbar-left"><button id="menu-toggle" class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="بازکردن منو">☰</button><span class="breadcrumb-label">{% if organization %}{{ organization.name }}{% else %}فضای یکپارچه یادگیری{% endif %}</span></div><div class="account"><span class="avatar" aria-hidden="true">{{ request.user.first_name|first|default:'•' }}</span><div><strong>{{ request.user.get_full_name|default:request.user.phone }}</strong><small>{% if request.user.is_superuser %}مدیریت کل{% elif request.user.is_staff %}مدیریت سازمانی{% else %}فراگیر{% endif %}</small></div><form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button class="logout-btn" type="submit">خروج</button></form></div></header>
+    <main id="main-content" class="main-content">
+      {% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="workspace-footer"><span>آموزش سازمانی</span><span>یکپارچه · دسترسی کنترل‌شده · فارسی</span></footer>
+  </div>
+</body>
+</html>

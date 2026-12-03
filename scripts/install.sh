@@ -45,6 +45,7 @@ Path(".env").chmod(0o600)
 PY
 fi
 chmod 600 .env
+python3 scripts/ensure-secrets.py
 docker compose config --quiet
 docker compose build --pull
 docker compose up -d --wait db

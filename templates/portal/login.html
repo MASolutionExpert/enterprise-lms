@@ -1,0 +1,15 @@
+{% extends 'portal/auth_base.html' %}
+{% load django_bootstrap5 %}
+{% block content %}
+  <div class="auth-emblem" aria-hidden="true">{% if mode == 'management' %}⌘{% else %}↗{% endif %}</div>
+  <p class="eyebrow text-teal">{% if mode == 'management' %}فضای مدیریت{% elif mode == 'verify' %}تأیید شماره همراه{% else %}فضای فراگیر{% endif %}</p>
+  <h2>{% if mode == 'management' %}به پنل مدیریت وارد شوید{% elif mode == 'verify' %}کد تأیید را وارد کنید{% else %}مسیر یادگیری از اینجا شروع می‌شود{% endif %}</h2>
+  <p class="auth-description">{% if mode == 'management' %}ورود مدیران و اپراتورها با شماره همراه و رمز عبور سازمانی.{% elif mode == 'verify' %}اگر شماره شما مجاز باشد، کد به آن ارسال می‌شود. کد پس از ۳ دقیقه منقضی می‌شود.{% else %}شماره همراه ثبت‌شده خود را وارد کنید تا کد یک‌بارمصرف دریافت کنید.{% endif %}</p>
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    {% bootstrap_form form %}
+    <button class="btn btn-primary w-100 auth-submit" type="submit">{% if mode == 'management' %}ورود به پنل مدیریت{% elif mode == 'verify' %}تأیید و ورود{% else %}دریافت کد تأیید{% endif %}<span aria-hidden="true">←</span></button>
+  </form>
+  <div class="auth-security"><span aria-hidden="true">◇</span> {% if mode == 'management' %}دسترسی بر اساس نقش و محدوده سازمان{% else %}بدون رمز ثابت؛ با کد یک‌بارمصرف{% endif %}</div>
+  <div class="auth-switch">{% if mode == 'management' %}فراگیر هستید؟ <a href="{% url 'portal:login' %}">ورود با پیامک</a>{% elif mode == 'verify' %}<a href="{% url 'portal:login' %}">تغییر شماره یا درخواست کد جدید</a>{% else %}مدیر یا اپراتور هستید؟ <a href="{% url 'portal:management_login' %}">ورود مدیریتی</a>{% endif %}</div>
+{% endblock %}

@@ -6,6 +6,8 @@ from .models import Capability, Grant
 def has_capability(user, code, organization, resource_type="organization", resource_id=None):
     if not user.is_authenticated or not user.is_active or not organization.is_active:
         return False
+    if not user.is_staff:
+        return False
     if not Capability.objects.filter(pk=code).exists():
         return False
     if resource_type not in ("organization", "course"):

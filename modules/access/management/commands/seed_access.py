@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django_q.models import Schedule
 
 from modules.access.models import Capability, Role
 
@@ -30,6 +31,7 @@ class Command(BaseCommand):
             "organization_admin": [c for c in CAPABILITIES if c != "integrations.manage"],
             "operator": [
                 "organization.read",
+                "users.manage",
                 "courses.read",
                 "courses.manage",
                 "enrollments.manage",
@@ -44,6 +46,15 @@ class Command(BaseCommand):
             role, created = Role.objects.get_or_create(name=name, organization=None)
             if created:
                 role.capabilities.set(codes)
+        Schedule.objects.get_or_create(
+            name="lms-security-cleanup",
+            defaults={
+                "func": "modules.identity.maintenance.clear_expired_security_state",
+                "schedule_type": Schedule.MINUTES,
+                "minutes": 5,
+                "repeats": -1,
+            },
+        )
         self.stdout.write(
             self.style.SUCCESS("Access catalog seeded; existing role grants preserved")
         )

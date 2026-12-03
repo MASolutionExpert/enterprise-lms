@@ -1,6 +1,6 @@
 [project]
 name = "enterprise-lms"
-version = "0.1.0a2"
+version = "0.2.0a1"
 description = "Modular organizational training platform"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -9,6 +9,12 @@ dependencies = [
   "psycopg[binary]>=3.3.9,<4",
   "gunicorn>=23,<24",
   "phonenumbers>=9.0.44,<10",
+  "django-otp>=1.7.5,<1.8",
+  "django-bootstrap5>=26.4,<27",
+  "cryptography>=51,<52",
+  "django-csp>=4,<5",
+  "requests>=2.34,<3",
+  "django-q2>=1.11.1,<1.12",
 ]
 
 [dependency-groups]

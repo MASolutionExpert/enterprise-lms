@@ -1,7 +1,7 @@
 import json
 
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import login, logout
 from django.core.exceptions import ValidationError
 from django.db import connection
 from django.http import JsonResponse
@@ -13,6 +13,7 @@ from rest_framework.response import Response
 
 from modules.audit.service import record
 
+from .authentication import LoginRateLimited, authenticate_manager
 from .phones import normalize_phone
 from .throttle import allow_login
 
@@ -37,17 +38,11 @@ def management_login(request):
         if not allow_login(request, "invalid"):
             return JsonResponse({"detail": "تلاش بیش از حد"}, status=429)
         return JsonResponse({"detail": "ورودی نامعتبر"}, status=400)
-    if not allow_login(request, phone):
+    try:
+        user = authenticate_manager(request, phone, password)
+    except LoginRateLimited:
         return JsonResponse({"detail": "تلاش بیش از حد"}, status=429)
-    user = authenticate(request, phone=phone, password=password)
-    if user is None or not user.is_staff:
-        return JsonResponse({"detail": "اطلاعات ورود معتبر نیست"}, status=401)
-    if (
-        not user.is_superuser
-        and not user.grants.filter(
-            is_active=True, organization__is_active=True, role__is_active=True
-        ).exists()
-    ):
+    if not user:
         return JsonResponse({"detail": "اطلاعات ورود معتبر نیست"}, status=401)
     login(request, user)
     record(user, "management_login", user)

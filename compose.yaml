@@ -15,6 +15,7 @@ services:
       retries: 20
     networks: [internal]
   api:
+    image: enterprise-lms-local:current
     build: .
     restart: unless-stopped
     env_file: ${LMS_ENV_FILE:-.env}
@@ -31,6 +32,17 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     networks: [internal]
+  worker:
+    image: enterprise-lms-local:current
+    restart: unless-stopped
+    command: ["python", "manage.py", "qcluster"]
+    env_file: ${LMS_ENV_FILE:-.env}
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    networks: [internal, public]
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped

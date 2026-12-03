@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ورود | آموزش سازمانی{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.rtl.min.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/app.css' %}">
+</head>
+<body class="auth-body">
+  <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+  <div class="auth-layout">
+    <aside class="auth-story">
+      <a href="{% url 'portal:login' %}" class="brand brand-light"><span class="brand-mark" aria-hidden="true">آ</span><span>آموزش سازمانی<small>فضای یکپارچه یادگیری</small></span></a>
+      <div class="story-content">
+        <span class="eyebrow">یادگیری، با ساختاری روشن</span>
+        <h1>فرصت رشد، <br>در یک فضای <br><span>به‌هم‌پیوسته.</span></h1>
+        <p>ورود امن و دسترسی سازمانی؛ یک نقطه شروع برای مسیر آموزش شما.</p>
+        <div class="book-art" aria-hidden="true"><div class="book-spine"></div><div class="book-page page-first"><i></i><i></i><i></i><i></i></div><div class="book-page page-second"><i></i><i></i><i></i><i></i></div><span class="book-orbit"></span></div>
+      </div>
+      <div class="story-footer"><span class="status-dot"></span> دسترسی کنترل‌شده، از اولین ورود</div>
+    </aside>
+    <main id="main-content" class="auth-main">
+      <div class="auth-top">سامانه آموزش سازمانی <span class="pill">نسخه پیش‌انتشار</span></div>
+      <div class="auth-card">{% block content %}{% endblock %}</div>
+      <footer class="auth-footer">شماره و اطلاعات ورود شما در اختیار دیگر کاربران قرار نمی‌گیرد.</footer>
+    </main>
+  </div>
+</body>
+</html>
