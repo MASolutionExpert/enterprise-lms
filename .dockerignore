@@ -1,0 +1,9 @@
+.git
+.github
+.venv
+.env
+.env.*
+backups
+dist
+__pycache__
+.ruff_cache
