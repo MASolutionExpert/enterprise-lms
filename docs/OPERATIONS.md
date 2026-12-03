@@ -26,9 +26,9 @@ sudo docker compose up -d --wait
 
 ## محدودیت‌های عملیاتی
 - نصب Docker/Caddy روی Ubuntu واقعی و صدور certificate نیازمند تست مالک است؛ موفقیت تست Python به‌تنهایی نصب واقعی را ثابت نمی‌کند.
-- یک instance PostgreSQL و یک host است؛ HA، PITR، object storage، worker و queue هنوز پیاده نشده‌اند.
-- rate limit در PostgreSQL است؛ rowهای LoginWindow نگهداری دائمی هستند و cleanup دوره‌ای در hardening اضافه می‌شود. سقف IP پیش از ایجاد row شماره جدید بررسی می‌شود.
+- یک instance PostgreSQL و یک host است؛ HA، PITR و object storage هنوز نداریم. worker و queue از فاز دوم با django-q2/ORM broker و همان image برنامه اضافه شده‌اند.
+- rate limit در PostgreSQL است؛ cleanup پنجره‌های قدیمی و OTP منقضی هر ۵ دقیقه توسط worker ثبت شده است. اگر worker متوقف باشد cleanup و ارسال اجرا نمی‌شوند؛ وضعیت و queue lag را مانیتور کنید.
 - audit در UI غیرقابل تغییر/حذف است، اما مالک database می‌تواند آن را تغییر دهد؛ tamper-proof audit یا external immutable sink هنوز نداریم.
-- provider secret encryption، RLS و MFA مدیریت در این فاز موجود نیستند؛ MFA مدیریت پیش از بهره‌برداری گسترده بررسی شود.
+- provider secret encryption از فاز دوم موجود است؛ RLS و MFA مدیریت هنوز نداریم و پیش از بهره‌برداری گسترده باید بررسی شوند.
 - imageهای base به نسخه اصلی محدود شده‌اند اما digest immutable ندارند؛ pin digest و امضای supply-chain در فاز hardening انجام شود.
 - static volume هنگام upgrade با collectstatic تازه‌سازی می‌شود؛ failure migration موجب توقف app تا بررسی دستی می‌شود، نه restore پنهان یا حذف volume.

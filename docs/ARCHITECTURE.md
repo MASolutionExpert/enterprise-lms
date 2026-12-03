@@ -4,7 +4,7 @@
 
 برای هسته، Django LTS انتخاب شد: authentication، password hashing، CSRF، migration و admin بر ابزار نگهداری‌شده متکی هستند. API با DRF، persistence با PostgreSQL و deployment با Docker Compose/Gunicorn/Caddy است. modular monolith برای شروع، مرز دامنه‌ای مستقل را بدون هزینه microserviceهای زودهنگام فراهم می‌کند.
 
-ماژول‌های فعلی: `identity`، `organizations`، `access`، `audit`؛ ماژول‌های بعدی: `integrations`، `courses`، `enrollments`، `webinars`، `assessments`، `reports`.
+ماژول‌های فعلی: identity، organizations، access، audit، integrations و portal؛ ماژول‌های بعدی: courses، enrollments، webinars، assessments و reports. تصمیم تأییدشده فرانت: Django SSR Modular Monolith با Template/Form و Bootstrap RTL محلی؛ شرح ADR-002-SSR-PACKAGE-FIRST.md مرجع است.
 
 ساختار نهایی مسیرها و UI ممکن است با نیازهای تکمیلی اصلاح شود؛ backend، migration و test قبل از UI الزام ثابت است.
 
@@ -35,9 +35,9 @@ course-scoped grant تنها روی UUID مشخص عمل می‌کند و organi
 هر ردیف فقط با تأیید صریح مالک شروع می‌شود؛ stable یک فاز به معنای LMS کامل نیست. انتخاب نهایی موتور آزمون در آغاز فاز ۵ با بررسی maintenance، license و integration انجام می‌شود. «بدون ایراد» تضمین مطلق ممکن نیست؛ معیار، تست‌های اثبات‌پذیر و موتور معتبر نگهداری‌شده است.
 
 ## سیاست integration و داده
-- secretهای PlugNMeet و SMS در فاز ۲ encrypted-at-rest با کلید خارجی deployment ذخیره می‌شوند؛ در این فاز هیچ secret provider در database نداریم.
+- secretهای PlugNMeet و SMS در فاز ۲ با cryptography و کلید مستقل deployment encrypted-at-rest هستند؛ مقدار آنها در UI یا log بازنمایی نمی‌شود.
 - API خارجی از backend فراخوانی می‌شود؛ کلید به UI یا learner نمی‌رود.
-- شبکه backend فعلی internal است؛ پیش از SMS/PlugNMeet، egress کنترل‌شده اضافه شود، بدون public کردن PostgreSQL یا پورت مستقیم backend.
+- API و PostgreSQL internal هستند؛ فقط worker همان image برای SMS egress دارد. اتصال عملیاتی PlugNMeet در فاز چهارم هنوز به سیاست egress و کنترل SSRF مخصوص آن نیاز دارد.
 - OTP برای شماره فاقد enrollment پاسخ عمومی می‌دهد ولی حساب/کلاس مجاز ایجاد نمی‌کند؛ ارسال انبوه و هزینه پیامک کنترل شود.
 - نام ورودی آزمون نباید هویت تلفنی تأییدشده را تغییر دهد؛ survey پیش از آزمون فقط تکمیل profile است.
 - حضور، جلسه رسانه‌ای و attempt آزمون رکوردهای مستقل با foreign key به enrollment و organization خواهند داشت.

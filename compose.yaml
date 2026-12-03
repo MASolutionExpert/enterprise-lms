@@ -34,6 +34,7 @@ services:
     networks: [internal]
   worker:
     image: enterprise-lms-local:current
+    stop_grace_period: 45s
     restart: unless-stopped
     command: ["python", "manage.py", "qcluster"]
     env_file: ${LMS_ENV_FILE:-.env}

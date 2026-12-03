@@ -1,6 +1,6 @@
 # سامانه آموزش سازمانی
 
-**وضعیت: فاز ۱ — پیش‌نسخه `v0.1.0-alpha.1`، نه یک LMS کامل.**
+**وضعیت: فاز ۲ — پیش‌نسخه `v0.2.0-alpha.1`، نه یک LMS کامل.**
 
 این پروژه از پایه با backend واقعی، PostgreSQL و دسترسی سازمانی ساخته می‌شود. توسعه هر فاز بعدی فقط با تأیید مالک ادامه دارد. مرجع الزام‌آور کار تمام ایجنت‌ها: [AGENTS.md](AGENTS.md).
 
@@ -13,7 +13,9 @@
 - login/logout مدیریتی با CSRF، session و rate limit قفل‌شده در PostgreSQL؛ API مشاهده هویت و context سازمان.
 - audit مدیریتی و health check واقعی دیتابیس؛ نصب container، TLS، backup و pipeline انتشار.
 
-**هنوز وجود ندارد:** پنل اختصاصی اپراتور و learner، OTP پیامکی، دوره و import Excel، اتصال عملیاتی PlugNMeet، آزمون، گزارش حضور و نمره. مسیرهای نمایشی یا داده ساختگی برای آنها ساخته نشده است.
+**فاز دوم اضافه شد:** پنل‌های یکپارچه Django SSR با Bootstrap RTL محلی، ورود مدیریتی و learner، OTP hash/TTL/single-use با django-otp، صف SMS واقعی با django-q2/PostgreSQL، تنظیمات رمزنگاری‌شده provider با cryptography، CSP و delegation امن نقش/اعضا. ارسال زنده کاوه‌نگار هنوز نیازمند کلید/template و تست مالک است. جزئیات در docs/PHASE-2.md و انتخاب پکیج‌ها در docs/PACKAGE-DECISIONS.md.
+
+**هنوز وجود ندارد:** دوره و import Excel، اتصال عملیاتی PlugNMeet، آزمون، گزارش حضور و نمره. هیچ مسیر نمایشی یا داده ساختگی برای این موارد وجود ندارد. عضویت learner فعلی، مجوز ورود به دوره/کلاس/آزمون نیست.
 
 ## نصب روی سرور واقعی
 
@@ -23,14 +25,14 @@
 
 ```sh
 sha256sum -c SHA256SUMS
-tar -xzf enterprise-lms-v0.1.0-alpha.1.tar.gz
+tar -xzf enterprise-lms-v0.2.0-alpha.1.tar.gz
 cd enterprise-lms
 sudo sh scripts/install.sh
 ```
 
 installer، در صورت نبودن، Docker و Compose را از بسته‌های Ubuntu نصب می‌کند؛ کلید تصادفی و رمز دیتابیس را در `.env` با permission 600 می‌سازد؛ دیتابیس، migration، seed، static files، Gunicorn و Caddy را راه‌اندازی می‌کند. در پایان شماره و رمز superadmin به‌صورت interactive دریافت می‌شود. هیچ رمز پیش‌فرض مشترکی وجود ندارد.
 
-دامنه‌ای که وارد کرده‌اید با HTTPS به پنل متصل می‌شود؛ مسیر پنل `/admin/` است. دریافت certificate به DNS و دسترسی پورت‌ها وابسته است. installer بدون DNS یا با تداخل پورت تضمین نمی‌شود. health داخلی backend از certificate عمومی مستقل است؛ دریافت موفق certificate را جدا بررسی کنید.
+دامنه با HTTPS به سامانه متصل می‌شود؛ `/` ورود پیامکی، `/management/login/` ورود پنل‌های مدیریتی و `/admin/` ابزار داخلی فقط سوپرادمین است. دریافت certificate به DNS و دسترسی پورت‌ها وابسته است. installer بدون DNS یا با تداخل پورت تضمین نمی‌شود. health داخلی backend از certificate عمومی مستقل است؛ دریافت موفق certificate را جدا بررسی کنید.
 
 برای شماره مدیریتی در فرم Django admin، شماره canonical مانند `+989121234567` وارد کنید. API login شماره فارسی/محلی را نیز نرمال می‌کند. password login learner عمداً غیرفعال است.
 
@@ -43,7 +45,7 @@ installer، در صورت نبودن، Docker و Compose را از بسته‌ه
 4. برای scope سازمانی، `resource_type=organization` و `resource_id` خالی بماند.
 5. scope دوره در policy پیاده شده و تست دارد؛ تا ساخت مدل دوره در فاز ۳ به UUID دلخواه grant ندهید.
 
-اپراتور به Django admin سراسری دسترسی ندارد. API مدیریتی موجود است؛ پنل اختصاصی و مدیریت delegation بدون افزایش دسترسی در فاز ۲ ساخته می‌شود. نقش template `learner` هیچ مجوز سازمانی ندارد؛ دسترسی learner در آینده فقط از enrollment مشتق می‌شود، نه این نقش.
+اپراتور به Django admin سراسری دسترسی ندارد. پنل اختصاصی سازمان و delegation با subset permission در فاز ۲ ساخته شده است. برای نصب موجود، seed مجوز جدید را خودکار به نقش‌های موجود اضافه نمی‌کند؛ users.manage را سوپرادمین در صورت نیاز به نقش اپراتور بدهد. نقش template learner بدون permission مدیریتی فعلاً allowlist ورود SMS است؛ دسترسی دوره در فاز سوم فقط از enrollment مشتق می‌شود.
 
 ## API موجود
 | مسیر | رفتار |
@@ -81,3 +83,10 @@ uv run ruff check .
 CI شامل PostgreSQL واقعی، lint/format، deployment security checks، consistency migration، dependency audit، secret scan و Docker build است. tagهای prerelease فقط پس از عبور همه gateها release تولید می‌کنند. مراحل گردش کار در [RELEASE-POLICY.md](docs/RELEASE-POLICY.md).
 
 مخزن عمومی است، اما انتخاب مجوز انتشار/بهره‌برداری هنوز توسط مالک انجام نشده است؛ عمومی‌بودن مخزن به‌تنهایی license متن‌باز نیست.
+
+## راه‌اندازی واقعی پیامک
+با superadmin به `/settings/integrations/` بروید، کلید و نام template تأیید کاوه‌نگار را وارد و ارسال را فعال کنید. کلید فقط masked است و مقدار قدیمی دوباره render نمی‌شود. API و database خصوصی هستند؛ worker همان برنامه برای ارسال اینترنت دارد. qcluster باید running باشد؛ کد در صف خام ذخیره نمی‌شود. کاربر را در پنل سازمان با نقش learner اضافه کنید و از مسیر `/` OTP را تست کنید.
+
+installer/upgrade، `LMS_ENCRYPTION_KEYS` را مستقل از Django secret و فقط در صورت نبود ایجاد می‌کند. این کلید را کنار backup محیط به‌صورت امن حفظ کنید؛ بدون آن اسرار provider بازیابی نمی‌شوند. SMS در log/UI نمایش داده نمی‌شود و هیچ provider نمایشی/console در runtime نداریم.
+
+`config.preview` فقط برای نمایش محلی/آزمون و سرو static بدون Caddy است؛ production همیشه `config.wsgi` با HTTPS و تنظیمات امن پیش‌فرض اجرا می‌شود. ابزار preview، deployment روی سرور واقعی نیست.

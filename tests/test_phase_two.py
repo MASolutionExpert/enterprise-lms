@@ -109,6 +109,45 @@ class PhaseTwoTests(TestCase):
         self.assertNotIn(code, json.dumps(request.session))
         self.assertEqual(device.delivery, "sent")
 
+    def test_queue_contains_ids_not_otp_and_worker_is_idempotent(self):
+        from django_q.models import OrmQ
+        from django_q.signing import SignedPackage
+
+        request = self.request()
+        challenge = request_code(request, self.learner.phone)
+        device = SMSDevice.objects.get(challenge_id=challenge)
+        code = decrypt_secret(device.delivery_ciphertext)
+        task = SignedPackage.loads(OrmQ.objects.latest("id").payload)
+        self.assertEqual(task["args"], (device.pk, challenge))
+        self.assertIsNone(verify_code(request, challenge, code))
+        with patch("modules.identity.delivery.send_code") as sender:
+            deliver_sms(device.pk, challenge)
+            deliver_sms(device.pk, challenge)
+        sender.assert_called_once()
+        device.refresh_from_db()
+        self.assertEqual(device.delivery_ciphertext, "")
+        self.assertIsNotNone(verify_code(request, challenge, code))
+
+    def test_expired_queue_payload_is_cleared_without_sms(self):
+        from modules.identity.maintenance import clear_expired_security_state
+
+        challenge = request_code(self.request(), self.learner.phone)
+        SMSDevice.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
+        with patch("modules.identity.delivery.send_code") as sender:
+            deliver_sms(SMSDevice.objects.get(challenge_id=challenge).pk, challenge)
+        sender.assert_not_called()
+        clear_expired_security_state()
+        device = SMSDevice.objects.get(challenge_id=challenge)
+        self.assertEqual(device.token_hash, "")
+        self.assertEqual(device.delivery_ciphertext, "")
+
+    def test_inactive_role_grant_can_be_revoked(self):
+        self.learner_role.is_active = False
+        self.learner_role.save()
+        revoke_grant(self.manager, self.a, self.learner_grant.pk)
+        self.learner_grant.refresh_from_db()
+        self.assertFalse(self.learner_grant.is_active)
+
     def test_otp_success_single_use(self):
         request, challenge, code = self.issue()
         device = verify_code(request, challenge, code)

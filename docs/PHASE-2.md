@@ -47,6 +47,7 @@ Compose: PostgreSQL private، API private، Caddy ورودی public؛ فقط wor
 کلید رمزنگاری همراه backup محیط، به‌صورت امن و خارج از سرور نگهداری شود. برای rotation، کلید تازه اول LMS_ENCRYPTION_KEYS و کلید قدیمی بعد از آن قرار می‌گیرد؛ حذف قدیمی فقط پس از re-encrypt همه داده‌های قدیمی مجاز است. re-encrypt bulk خودکار در این نسخه ارائه نشده است.
 
 ## تست و پذیرش واقعی
+۷۰ تست با PostgreSQL 17 واقعی موفق شد، شامل verify هم‌زمان، idempotency worker و cleanup. lint/format، security deployment check، migration consistency، asset checksum و pip-audit موفق بودند؛ audit نهایی آسیب‌پذیری شناخته‌شده‌ای گزارش نکرد. مرورگر در عرض ۱۴۴۰ و ۳۹۰ پیکسل RTL، فونت محلی و نبود overflow/خطای console را تأیید کرد. worker واقعی یک task نگهداری را با موفقیت اجرا کرد؛ این تست ارسال live SMS نیست.
 تست‌های PostgreSQL شامل OTP TTL/replay/concurrency، failure/cooldown، SMS adapter، crypto/rotation، scope، escalation، CSRF، XSS و مخفی بودن اسرار هستند. mock فقط در تست و برای مرز خارجی SMS است؛ console/fake provider در برنامه قابل انتخاب نیست.
 
 تست live کاوه‌نگار انجام نشده است چون API Key و الگوی تأیید واقعی هنوز وارد نشده‌اند. شماره مجاز را خودتان در پنل اضافه کنید، provider را با اطلاعات واقعی تنظیم و روی سرور واقعی آزمایش کنید. نتیجه callback lookup به معنی تأیید دریافت توسط گوشی نیست.

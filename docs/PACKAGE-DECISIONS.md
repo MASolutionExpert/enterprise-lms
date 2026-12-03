@@ -14,6 +14,7 @@
 | SMS کاوه‌نگار | SDK PyPI 1.1.2 — رد نسخه فعلی | release سال ۲۰۱۸، نبود timeout در requests.post و repr شامل API key؛ source مخزن جدید این موارد را اصلاح کرده ولی release PyPI یکسان نیست |
 | SMS transport | Requests نگهداری‌شده + adapter کوچک مطابق protocol رسمی | timeout، بررسی TLS، مقصد ثابت، عدم retry ارسال و عدم افشای خطای provider؛ تا release مناسب SDK منتشر شود؛ glue است نه موتور SMS مستقل |
 | شماره تلفن | phonenumbers موجود — استفاده | canonical E.164 و اعتبارسنجی؛ تغییر غیرضروری schema user انجام نمی‌شود |
+| بازبینی RBAC موجود | django-guardian 3.5.2 و rules 3.5 — فعلاً بدون جایگزینی | guardian مجوز object و rules predicate را پوشش می‌دهند، نه role template سازمانی، deny و delegation subset پروژه؛ افزودن backend مجوز دوم بدون پوشش کافی ریسک ناسازگاری دارد. مدل foundation حفظ و قواعد دامنه با ORM/transaction بالغ Django تست شدند |
 | صف ارسال | django-q2 1.11.1 — استفاده | ORM broker روی PostgreSQL، signed tasks، worker همان monolith؛ جداسازی زمان پاسخ ورود از network SMS. task فقط device ID/challenge دارد و OTP خام در صف نیست |
 
 ## بررسی source
@@ -39,4 +40,5 @@ UI framework، فرم/validation، رمزنگاری، session و کنترل‌ه
 - https://getbootstrap.com/docs/5.3/getting-started/rtl/
 
 live SMS بدون کلید و template مالک هنوز آزمایش نشده است؛ fake/console adapter وارد runtime نمی‌شود.
+در بازبینی foundation، README/source رسمی guardian و rules بررسی شد: https://github.com/django-guardian/django-guardian و https://github.com/dfunckt/django-rules . این دو پکیج معتبرند اما پوشش ۸۰٪ نیاز RBAC چندسازمانی فعلی اثبات نشد؛ موتور مجوز موازی اضافه نشده است.
 برای queue، SignedPackage و امضای پیش از deserialize و max_attempts بررسی شد. محتوای موقت ارسال با Fernet در device نگهداری و هنگام claim پاک می‌شود؛ verification فقط hash است. ارسال ambiguous/crashed خودکار retry نمی‌شود تا پیامک تکراری ساخته نشود. صف توسعه داخلی و worker از همان source/image است، نه microservice مستقل. منبع: https://django-q2.readthedocs.io/

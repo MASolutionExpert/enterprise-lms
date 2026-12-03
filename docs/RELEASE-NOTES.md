@@ -1,7 +1,10 @@
-# v0.1.0-alpha.2 — تکمیل تصمیم‌های foundation
+# v0.2.0-alpha.1 — فاز دوم: پنل یکپارچه و ورود امن
 
-این checkpoint تصمیم SSR Modular Monolith و package-first تأییدشده توسط مالک را ثبت می‌کند. UI یکپارچه Django Templates با Bootstrap RTL محلی انتخاب شد؛ React/Node frontend و رابط JWT/CORS جدا نداریم.
+پنل‌های Django SSR با Bootstrap RTL محلی، مدیریت سازمان/اعضا/نقش‌ها، تنظیمات رمزنگاری‌شده SMS/PlugNMeet و OTP hashed تک‌مصرفی پیاده شدند. React/Node frontend یا رابط JWT/CORS جدا نداریم.
 
-ارزیابی source برای django-otp، allauth، phone-verify، cryptography، CSP، Bootstrap و SDK کاوه‌نگار ثبت شد. محدودیت ذخیره کد plaintext و timeout/credential exposure SDK فعلی پنهان نشده است. منطق سازمانی با glue حداقلی روی primitiveهای نگهداری‌شده ساخته می‌شود.
+django-otp، cryptography، django-csp، django-bootstrap5 و django-q2 به کار گرفته شدند. SMS از worker همان monolith و ORM broker PostgreSQL ارسال می‌شود؛ task فقط ID دارد و payload موقت رمزنگاری‌شده پس از claim پاک می‌شود. API key و OTP در HTML/session/log نیستند. delegation دارای subset permission و کنترل cross-tenant است.
 
-قوانین ایجنت، ADR و دفتر package decisions اضافه شدند. actionهای CI به releaseهای رسمی فعلی ارتقا یافتند. این prerelease به معنای تکمیل OTP/UI فاز ۲ یا تأیید سرور واقعی نیست. ورود به فاز ۲ توسط مالک مجاز شده، اما stable همچنان منتظر پذیرش واقعی است.
+ارزیابی source و رد گزینه‌های نامناسب در docs/PACKAGE-DECISIONS.md و شرح کامل فاز/نصب/پذیرش در docs/PHASE-2.md است. در نصب تازه role operator دارای users.manage است؛ نقش‌های نصب موجود بی‌اجازه افزایش مجوز نمی‌گیرند.
+
+این prerelease است، نه stable. کلید و template واقعی کاوه‌نگار هنوز ارائه نشده و ارسال live تأیید نشده است. allowlist ورود learner فعلاً grant learner است؛ enrollment، دوره، کلاس، آزمون و گزارش در فازهای بعد هستند و عضویت سازمان اجازه شرکت در آنها نیست. ادامه فاز سوم و stable نیازمند تأیید مالک است.
+۷۰ تست PostgreSQL، بررسی امنیت/migration، audit وابستگی، checksum assetها و مرورگر RTL موفق شدند. worker واقعی task نگهداری را اجرا کرد. installer archive و checksum فقط پس از موفقیت GitHub CI منتشر می‌شوند.
