@@ -207,7 +207,7 @@ class FoundationTests(TestCase):
         self.assertEqual(response.status_code, 401)
 
     def test_login_malformed_input(self):
-        for body in ["[]", "null", "{"]:
+        for body in ["[]", "null", "{", b"\xff"]:
             response = self.client.post(
                 "/api/v1/auth/management/login/", data=body, content_type="application/json"
             )

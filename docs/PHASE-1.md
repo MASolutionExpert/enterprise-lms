@@ -17,7 +17,7 @@
 ## آزمون‌ها
 ۳۱ تست integration/unit با **PostgreSQL 17 واقعی** اجرا شده است؛ پوشش موارد شامل cross-tenant، grant تکراری، scope دوره، role مخرب از bulk update، inactiveها، CSRF، ورود واقعی، learner password denial، admin isolation، audit، rate limit و database outage است.
 
-بررسی اولیه dependency پنج آسیب‌پذیری شناخته‌شده در نسخه قدیمی DRF یافت؛ dependency به نسخه اصلاح‌شده 3.18.3 ارتقا و lockfile بازتولید شد. خروجی نهایی CI و بررسی build container باید پیش از اعلام انتشار موفق تأیید شود؛ checklist پذیرش روی سرور مالک هنوز اجرا نشده است.
+بررسی اولیه dependency پنج آسیب‌پذیری شناخته‌شده در نسخه قدیمی DRF یافت؛ dependency به نسخه اصلاح‌شده 3.18.3 ارتقا و lockfile بازتولید شد. اجرای نهایی pip-audit هیچ آسیب‌پذیری شناخته‌شده‌ای گزارش نکرد؛ lint، deployment security check و migration consistency موفق بودند. Docker image ساخته شد و مشکل permission پوشه staticfiles پیش از تحویل اصلاح شد. Compose schema و secret scan تاریخچه Git نیز موفق بودند. نتیجه GitHub CI جدا از این تست‌های محلی بررسی می‌شود؛ checklist پذیرش روی سرور مالک هنوز اجرا نشده است.
 
 ## PlugNMeet
 مقادیر پایه لازم: URL سرور، API Key، API Secret، URL client، webhook عمومی HTTPS و defaults اتاق. API رسمی با `API-KEY` و `HASH-SIGNATURE` حاصل HMAC-SHA256 روی JSON خام کار می‌کند. webhook الگوی JWT + SHA256 بدنه دارد؛ صرف HMAC header API برای webhook کافی نیست. `session_ended` پایان authoritative است. جزئیات و منابع در PLUGNMEET.md.

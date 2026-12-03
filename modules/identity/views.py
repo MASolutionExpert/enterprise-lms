@@ -33,7 +33,7 @@ def management_login(request):
         password = body.get("password")
         if not isinstance(password, str) or len(password) > 1024:
             raise ValueError
-    except (json.JSONDecodeError, ValidationError, ValueError, AttributeError):
+    except (json.JSONDecodeError, UnicodeDecodeError, ValidationError, ValueError, AttributeError):
         if not allow_login(request, "invalid"):
             return JsonResponse({"detail": "تلاش بیش از حد"}, status=429)
         return JsonResponse({"detail": "ورودی نامعتبر"}, status=400)
