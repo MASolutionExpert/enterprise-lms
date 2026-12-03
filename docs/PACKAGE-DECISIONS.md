@@ -1,0 +1,40 @@
+# دفتر ارزیابی پکیج‌ها — 2026-12-04
+
+معیارها: maintenance/source رسمی، license، سازگاری Python 3.13 و Django 5.2، کیفیت تست، امنیت و پوشش نیاز سازمانی. نسخه lockfile مرجع نصب است. «بدون باگ» یا درصد پوشش اثبات‌نشده ادعا نمی‌شود.
+
+| بخش | گزینه و تصمیم | دلیل/مرز |
+|---|---|---|
+| auth/session/forms/ORM | Django 5.2 LTS — استفاده | زیرساخت نگهداری‌شده؛ بازنویسی primitiveها ممنوع |
+| OTP lifecycle | django-otp 1.7.5 — استفاده | Device، CooldownMixin، ThrottlingMixin و primitive تولید token؛ plugin دامنه‌ای برای hash، محدودیت ثابت و مصرف اتمیک لازم است |
+| passwordless phone auth | django-allauth 65.23.0 — فعلاً رد برای SMS | source فرایند login_by_code مقدار code را plaintext در session state می‌گذارد؛ الزام عدم ذخیره OTP خام را پوشش نمی‌دهد؛ پکیج معتبر است اما برای این نیاز مناسب نیست |
+| phone verification | django-phone-verify — رد | security_code در CharField و __str__ شامل code است؛ با سیاست hash و عدم افشای OTP ناسازگار |
+| رمزنگاری provider secrets | cryptography 51.0.0 — استفاده | Fernet/MultiFernet، کلید مستقل محیط و rotation؛ نه الگوریتم دست‌ساز |
+| CSP | django-csp 4.0 — استفاده | policy استاندارد header و middleware با self-hosted assets |
+| UI SSR | django-bootstrap5 26.4 + Bootstrap 5.3.9 RTL — استفاده | rendering فرم/خطا، اجزای responsive و UI پایه به‌جای نوشتن framework جدید؛ طراحی/منطق دامنه اختصاصی |
+| SMS کاوه‌نگار | SDK PyPI 1.1.2 — رد نسخه فعلی | release سال ۲۰۱۸، نبود timeout در requests.post و repr شامل API key؛ source مخزن جدید این موارد را اصلاح کرده ولی release PyPI یکسان نیست |
+| SMS transport | Requests نگهداری‌شده + adapter کوچک مطابق protocol رسمی | timeout، بررسی TLS، مقصد ثابت، عدم retry ارسال و عدم افشای خطای provider؛ تا release مناسب SDK منتشر شود؛ glue است نه موتور SMS مستقل |
+| شماره تلفن | phonenumbers موجود — استفاده | canonical E.164 و اعتبارسنجی؛ تغییر غیرضروری schema user انجام نمی‌شود |
+
+## بررسی source
+- django-allauth: BaseConfirmAuthenticationCodeProcess.generate_code مقدار self.state['code'] را ذخیره می‌کند.
+- django-phone-verify: SMSVerification.security_code و __str__ خام بررسی شد.
+- django-otp: Device، CooldownMixin و ThrottlingMixin و توصیه قفل device قبل از verify بررسی شد؛ SideChannelDevice پیش‌فرض token خام دارد و به همین دلیل از آن subclass نمی‌کنیم.
+- SDK کاوه‌نگار 1.1.2 نصب‌شده روی PyPI و source رسمی commit `864110495594fbf838c1e7c42b326ea1048918a2` مقایسه شدند؛ source جدید timeout و masking دارد، اما در package نصب‌شده نیست.
+
+## پوشش نیاز
+UI framework، فرم/validation، رمزنگاری، session و کنترل‌های عمومی OTP از پکیج‌های بالغ گرفته می‌شوند. enrollment سازمانی، subset permission در delegation، atomic consume و اتصال provider قواعد اختصاصی پروژه هستند. عدد ۸۰٪ برای OTP سازمانی تأیید نشده و به‌عنوان حقیقت گزارش نمی‌شود؛ گزینه‌ای که کد خام را ذخیره کند صرفاً برای کاهش کدنویسی پذیرفته نیست.
+
+## منابع رسمی
+- https://django-otp-official.readthedocs.io/
+- https://github.com/django-otp/django-otp
+- https://docs.allauth.org/en/latest/
+- https://github.com/pennersr/django-allauth
+- https://github.com/CuriousLearner/django-phone-verify
+- https://github.com/kavenegar/kavenegar-python
+- https://kavenegar.com/rest.html
+- https://github.com/pyca/cryptography
+- https://github.com/mozilla/django-csp
+- https://github.com/zostera/django-bootstrap5
+- https://getbootstrap.com/docs/5.3/getting-started/rtl/
+
+live SMS بدون کلید و template مالک هنوز آزمایش نشده است؛ fake/console adapter وارد runtime نمی‌شود.

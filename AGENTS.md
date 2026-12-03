@@ -14,7 +14,10 @@
 - کار پروژه باید در مخزن عمومی باشد؛ انتخاب license و مالکیت سازمان را به کاربر واگذار کنید.
 
 ## معماری و امنیت
-- معماری modular monolith با Python/Django، PostgreSQL و API نسخه‌دار است؛ SQLite جایگزین production یا تست امنیت نیست.
+- معماری Django SSR Modular Monolith است: Django Templates، فرم‌ها و سرویس‌های دامنه در همان برنامه؛ PostgreSQL واقعی و API فقط برای مصرف ضروری. SQLite جایگزین production یا تست امنیت نیست.
+- فرانت Django Templates با Bootstrap RTL محلی و CSS/JavaScript استاندارد است؛ React/Next، سرور Node، CORS و JWT واسطه پنل‌ها ممنوع است مگر با تصمیم صریح مالک.
+- view/API نباید منطق دامنه را تکرار یا برای استفاده از بک‌اند خودش HTTP بزند؛ سرویس مشترک، session و CSRF همان Django استفاده شود.
+- assetها self-hosted، نسخه‌دار و دارای license notice باشند؛ هیچ وابستگی CDN در زمان اجرای پنل نباشد.
 - deny-by-default، RBAC سازمانی و resource scope از ابتدا اجباری است؛ tenant هرگز از ورودی بدون کنترل مجوز پذیرفته نشود.
 - superadmin سراسری، مدیر سازمان، اپراتور با مجوز قابل ترکیب و learner از یکدیگر جدا هستند.
 - مجوز مدیریت نقش نباید به افزایش امتیاز خود یا دور زدن محدودیت tenant منجر شود.
@@ -27,6 +30,16 @@
 - اسرار ارسال‌شده در گفتگو را افشاشده بدانید؛ توکن جدید از مسیر امن مجاز دریافت شود، نه در فایل پروژه.
 - CSRF، HTTPS، secure cookies، password validation، audit، اعتبارسنجی ورودی و ضد brute-force الزامی است.
 - migrationها additive و دارای طرح backup/rollback باشند؛ حذف volume یا drop دیتابیس در نصب/ارتقا ممنوع است.
+
+## انتخاب پکیج — package-first
+- پیش از هر قابلیت/ماژول، کامیونیتی Python و source/documentation رسمی را بررسی کنید؛ صرف تعداد star یا عبارت production/stable کافی نیست.
+- ابتدا دنبال پکیج بالغ و معتبر با پوشش حدود ۸۰٪ نیاز واقعی بگردید؛ امنیت، maintenance، license، سازگاری Django/Python/PostgreSQL، تست‌ها و آسیب‌پذیری‌ها معیار لازم‌اند.
+- تصمیم، نسخه، منابع، محدودیت‌ها و شواهد پوشش نیاز را در docs/PACKAGE-DECISIONS.md ثبت کنید. درصد پوشش بدون ارزیابی را جعل نکنید.
+- هیچ پکیجی «بدون باگ» تضمین نمی‌شود؛ integration test، pin/lock، vulnerability audit و برنامه ارتقا اجباری است.
+- اگر گزینه معتبر الزام امنیتی را نقض می‌کند، باگ پکیج را مخفی یا fork بی‌دلیل نکنید؛ رد مستند و glue حداقلی روی primitive بالغ ترجیح دارد.
+- پیاده‌سازی دستی رمزنگاری، hash، session یا primitive OTP ممنوع است؛ ابزارهای Django، django-otp و cryptography استفاده شوند.
+- SDK رسمی کاوه‌نگار روی PyPI با source جدید یکسان فرض نشود؛ timeout و افشای credential در repr/exception بررسی شود.
+- test double فقط داخل تست است؛ adapter نمایشی/console SMS در production و افشای OTP در UI، session یا log ممنوع است.
 
 ## الزامات دامنه
 - اپراتور دوره آنلاین، لیست مجاز، آزمون و گزارش را در تب‌های یک دوره مدیریت می‌کند.
