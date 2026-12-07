@@ -3,6 +3,8 @@
 scripts/bootstrap.sh مستقل و از installer.py با build-bootstrap.py تولید می‌شود؛ CI تطابق را بررسی می‌کند. api و worker دو process از همان monolith/image هستند. PostgreSQL خصوصی، Caddy ورودی عمومی، application غیرroot با cap_drop/no-new-privileges/filesystem فقط‌خواندنی است؛ Docker به تنهایی امنیت مطلق نمی‌دهد.
 
 ## یک فرمان
+
+برای Ubuntu حداقلی بدون curl، فرمان نهایی پس از انتشار، یک prelude خودکار apt برای curl/ca-certificates خواهد داشت و سپس bootstrap را دریافت می‌کند؛ کاربر نباید این بسته‌ها را جداگانه نصب کند. این prelude و تمام نصاب باید از terminal و با sudo اجرا شوند. URL واقعی فقط پس از release موفق ارائه می‌شود.
 پس از انتشار موفق، لینک واقعی bootstrap همان tag برای `curl -fsSL ... | sudo bash` ارائه می‌شود. لینک کاندید منتشرنشده را فعال معرفی نکنید. خود curl برای اجرای فرمان curl باید موجود باشد؛ سایر پیش‌نیازها خودکار نصب می‌شوند. تمام promptها از /dev/tty هستند و pipe دانلود آنها را مصرف نمی‌کند. Python و کتابخانه‌های پروژه داخل image نصب می‌شوند، نه با pip روی host.
 
 Ubuntu **24.04**، sudo، اینترنت و دامنه صحیح لازم‌اند. سیستم دیگر قبل از نصب بسته رد می‌شود. DNS A/AAAA باید به این سرور اشاره کند و TCP 80/443 آزاد باشد؛ نصاب بدون credential/مجوز، DNS provider یا firewall خارجی را تغییر نمی‌دهد. Caddy HTTPS را خودکار دریافت/تمدید می‌کند؛ health داخلی معادل موفقیت TLS عمومی نیست.

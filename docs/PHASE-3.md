@@ -17,7 +17,10 @@
 ## Excel و مرزهای امنیت
 openpyxl/defusedxml، بدون موتور Excel دست‌ساز. فقط xlsx تا ۲ MiB فشرده و ۸ MiB بازشده، ۵۰۰۰ شماره، یک شیت، فقط ستون A؛ header اختیاری phone/mobile/شماره تماس. ارقام فارسی/عربی و عدد صحیح پشتیبانی می‌شوند؛ برای حفظ صفر ابتدایی Text توصیه می‌شود. فرمول، تاریخ، boolean، error، macro، external link، archive مشکوک و XML entity رد می‌شوند. ورودی ذخیره دائمی نمی‌شود. CSV/xls/فایل چندستونی در این فاز پشتیبانی نمی‌شوند.
 
+## شواهد اعتبارسنجی کاندید
+روی commit کاندید، ۱۲۱ تست با PostgreSQL 17 واقعی موفق شد؛ deployment check، migration consistency، lint/format و audit وابستگی بدون آسیب‌پذیری شناخته‌شده موفق‌اند. منوی whiptail و prompt غیرseekable روی PTY واقعی آزمایش و regression test اضافه شد. browser جریان ساخت دوره، ثبت‌نام، خطای ردیف و dedup را در عرض‌های ۱۴۴۰ و ۳۹۰ بررسی کرد. build Docker و smoke غیرroot/read-only/health انجام شدند؛ این نتایج جای نصب کامل Ubuntu/TLS/SMS سرور مالک یا اجرای GitHub CI را نمی‌گیرند.
 ## نصب و پذیرش
+
 نصاب TUI/CLI، پیش‌نیاز خودکار Ubuntu/Docker، دامنه، کلیدهای تصادفی، build، PostgreSQL، migration، worker و Caddy را مدیریت می‌کند. جزئیات در [INSTALLER.md](INSTALLER.md). DNS/firewall خارجی و دریافت واقعی SMS/TLS باید روی سرور مالک آزموده شوند؛ اجرای container معادل صحت آنها نیست.
 
 - [ ] Ubuntu 24.04 تازه: پیش‌نیاز خودکار، pipe تعاملی، انتخاب صریح prerelease، checksum، دامنه/TLS و superadmin.
