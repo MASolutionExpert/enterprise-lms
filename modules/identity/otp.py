@@ -24,14 +24,9 @@ class OTPRateLimited(Exception):
 def eligible_learner(user):
     if not user or not user.is_active or user.is_staff or user.is_superuser:
         return False
-    return user.grants.filter(
-        is_active=True,
-        organization__is_active=True,
-        role__is_active=True,
-        role__name="learner",
-        role__organization__isnull=True,
-        role__capabilities__isnull=True,
-    ).exists()
+    from modules.courses.services import learner_enrollments
+
+    return learner_enrollments(user).exists()
 
 
 def request_code(request, phone):

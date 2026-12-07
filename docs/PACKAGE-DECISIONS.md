@@ -1,5 +1,23 @@
 # دفتر ارزیابی پکیج‌ها — 2026-12-04
 
+## بررسی فاز سوم — 2026-12-06
+- openpyxl 3.1.5 (MIT): engine بالغ خواندن xlsx، read_only و نوع سلول؛ انتخاب همراه defusedxml 0.7.1 (PSF) و محدودیت ZIP/XML/ردیف. نسخه قدیمی defusedxml به معنی تضمین نگهداری فعال نیست؛ audit و تست دفاعی همچنان لازم‌اند.
+- django-import-export 4.4.6 (BSD) و Resource/dry-run/queryset scoped بررسی شدند؛ import مدل عمومی، ثبت‌نام دو مدل User/Enrollment با حفظ profile و deny حساب مدیریتی را خودکار حل نمی‌کند. برای ورودی محدود یک ستون، openpyxl با glue transaction دامنه‌ای انتخاب شد؛ backend import عمومی موازی اضافه نشد.
+- django-courses 1.0a0 در PyPI alpha بود؛ شواهد کافی پوشش RBAC/هویت تلفنی/امنیت سازمانی پیدا نشد. django-lms در PyPI هنگام بررسی 404 بود، نه اینکه تمام جامعه LMS وجود نداشته باشد. Course/Enrollment روی ORM/Forms/transaction بالغ Django ساخته شدند؛ پوشش اثبات‌شده ۸۰٪ توسط پکیج LMS شناسایی نشده و درصد/بدون‌باگ جعل نمی‌شود.
+- TUI: whiptail بسته Ubuntu/newt + Python standard library/Bash؛ Textual/Rich برای منوی کوچک host وابستگی pip اضافی ایجاد می‌کنند. whiptail با fallback متنی انتخاب شد؛ کتابخانه‌های برنامه داخل Docker هستند.
+
+منابع: https://pypi.org/project/openpyxl/ ، https://openpyxl.readthedocs.io/ ، https://openpyxl.readthedocs.io/en/3.1/optimized.html ، https://pypi.org/project/defusedxml/ ، https://github.com/tiran/defusedxml ، https://django-import-export.readthedocs.io/en/latest/advanced_usage.html ، https://pypi.org/project/django-courses/ . نسخه/source نصب‌شده و integration تست شدند؛ audit نهایی مستقل است.
+
+## فاز سوم — بررسی 2026-12-06
+- openpyxl **3.1.5** (MIT): انتخاب برای خواندن xlsx در read_only، تشخیص نوع سلول و استفاده مجدد در export آینده. engine خواندن Excel از پکیج است؛ normalization، محدودیت منابع و transaction ثبت‌نام glue دامنه‌ای هستند.
+- defusedxml **0.7.1** (PSF): همراه openpyxl برای مقابله با XML entity؛ نسخه قدیمی‌تر به معنی تضمین maintenance فعال نیست. محدودیت ZIP، ردیف/ستون و تست ورودی مخرب همچنان لازم‌اند.
+- django-import-export **4.4.6** (BSD): بررسی شد؛ Resource، dry-run و scoped queryset مناسب import مدل عمومی‌اند، اما نیاز این فاز یک ستون شماره به دو مدل User/Enrollment با حفظ profile، deny حساب مدیریتی و یک transaction است. افزودن import مدل عمومی یا admin parallel، قواعد scope را خودکار حل نمی‌کند. openpyxl زیربنای بالغ کمتر و مناسب‌تری برای همین ورودی محدود است.
+- django-courses **1.0a0**: PyPI بررسی شد؛ alpha بودن و عدم شواهد کافی پوشش RBAC/enrollment تلفنی/امنیت سازمانی باعث عدم انتخاب شد. django-lms در PyPI هنگام بررسی 404 بود؛ این به معنی نبود تمام پروژه‌های LMS جامعه نیست.
+- Course/Enrollment با Django ORM/Forms/transactions ساخته شدند؛ هیچ موتور LMS بالغ با پوشش اثبات‌شده حدود ۸۰٪ الزامات خاص این فاز شناسایی نشد. درصد پوشش یا «بدون باگ» جعل نمی‌شود.
+- TUI: whiptail بسته سیستم Ubuntu بر پایه newt، همراه Python standard library و Bash برای bootstrap. Textual/Rich برای برنامه‌های پیچیده‌تر مفیدند اما اضافه‌کردن pip محیط host فقط برای یک منوی مدیریت، وابستگی و bootstrap اضافه ایجاد می‌کند؛ whiptail و fallback متنی انتخاب شدند. نصب کتابخانه‌های برنامه داخل Docker باقی می‌ماند.
+
+منابع بررسی: https://pypi.org/project/openpyxl/ ، https://openpyxl.readthedocs.io/ ، https://openpyxl.readthedocs.io/en/3.1/optimized.html ، https://pypi.org/project/defusedxml/ ، https://github.com/tiran/defusedxml ، https://django-import-export.readthedocs.io/en/latest/advanced_usage.html ، https://pypi.org/project/django-courses/ . نسخه‌ها، source XML و قابلیت read_only با dependency نصب‌شده و تست integration بررسی شدند؛ audit نهایی مستقل انجام می‌شود.
+
 معیارها: maintenance/source رسمی، license، سازگاری Python 3.13 و Django 5.2، کیفیت تست، امنیت و پوشش نیاز سازمانی. نسخه lockfile مرجع نصب است. «بدون باگ» یا درصد پوشش اثبات‌نشده ادعا نمی‌شود.
 
 | بخش | گزینه و تصمیم | دلیل/مرز |

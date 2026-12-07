@@ -53,3 +53,12 @@ jobs:
         with:
           fetch-depth: 0
       - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.0 git /repo --redact --no-banner
+  installer-bootstrap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: python3 scripts/build-bootstrap.py && git diff --exit-code -- scripts/bootstrap.sh
+      - run: bash -n scripts/bootstrap.sh scripts/install.sh scripts/upgrade.sh scripts/backup.sh
+      - name: Check real Ubuntu prerequisites and piped bootstrap terminal
+        run: script -q -e -c 'cat scripts/bootstrap.sh | sudo bash -s -- quit' /dev/null
+        timeout-minutes: 10

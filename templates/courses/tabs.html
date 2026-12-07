@@ -1,0 +1,5 @@
+<nav class="course-tabs" aria-label="بخش‌های دوره">
+  <a href="{% url 'courses:detail' organization.pk course.pk %}">مشخصات دوره</a>
+  {% if can_enroll %}<a href="{% url 'courses:participants' organization.pk course.pk %}">فراگیران مجاز</a>{% endif %}
+</nav>
+<p class="text-muted small">وبینار در فاز چهارم، آزمون در فاز پنجم و گزارش حضور و نمرات در فاز ششم اضافه می‌شوند.</p>

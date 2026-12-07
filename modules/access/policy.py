@@ -14,6 +14,11 @@ def has_capability(user, code, organization, resource_type="organization", resou
         return False
     if (resource_type == "organization") != (resource_id is None):
         return False
+    if resource_type == "course":
+        from modules.courses.models import Course
+
+        if not Course.objects.filter(pk=resource_id, organization=organization).exists():
+            return False
     if user.is_superuser:
         return True
     scope = Q(resource_type="organization", resource_id__isnull=True)

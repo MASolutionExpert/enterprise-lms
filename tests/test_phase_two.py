@@ -13,6 +13,7 @@ from django.utils import timezone
 from modules.access.models import Grant, Role
 from modules.access.policy import has_capability
 from modules.access.services import add_member, revoke_grant, save_role
+from modules.courses.models import Course, Enrollment
 from modules.identity.delivery import deliver_sms
 from modules.identity.models import SMSDevice, User
 from modules.identity.otp import OTPRateLimited, eligible_learner, request_code, verify_code
@@ -45,6 +46,12 @@ class PhaseTwoTests(TestCase):
         )
         cls.learner_grant = Grant.objects.create(
             user=cls.learner, organization=cls.a, role=cls.learner_role
+        )
+        cls.course = Course.objects.create(
+            organization=cls.a, created_by=cls.manager, title="OTP test course", status="published"
+        )
+        cls.enrollment = Enrollment.objects.create(
+            course=cls.course, user=cls.learner, created_by=cls.manager
         )
         cls.sms = SMSProvider.objects.create(
             api_key_ciphertext=encrypt_secret(TEST_PROVIDER_KEY),
@@ -176,9 +183,9 @@ class PhaseTwoTests(TestCase):
         verify_code(request, challenge, "000000" if code != "000000" else "111111")
         self.assertIsNone(verify_code(request, challenge, code))
 
-    def test_otp_revoked_membership_denied(self):
+    def test_otp_revoked_enrollment_denied(self):
         request, challenge, code = self.issue()
-        Grant.objects.filter(pk=self.learner_grant.pk).update(is_active=False)
+        Enrollment.objects.filter(pk=self.enrollment.pk).update(is_active=False)
         self.assertIsNone(verify_code(request, challenge, code))
 
     def test_otp_inactive_org_denied(self):
@@ -190,9 +197,9 @@ class PhaseTwoTests(TestCase):
         self.assertFalse(eligible_learner(self.manager))
         self.assertFalse(eligible_learner(self.admin))
 
-    def test_learner_role_with_admin_capability_disables_otp_and_rbac(self):
+    def test_enrollment_does_not_grant_management_even_with_misconfigured_role(self):
         self.learner_role.capabilities.add("roles.manage")
-        self.assertFalse(eligible_learner(self.learner))
+        self.assertTrue(eligible_learner(self.learner))
         self.assertFalse(has_capability(self.learner, "roles.manage", self.a))
 
     def test_otp_unknown_number_no_account_created_or_sms(self):
@@ -341,7 +348,7 @@ class PhaseTwoTests(TestCase):
             "should-not-be-used",
         )
         self.assertFalse(user.has_usable_password())
-        self.assertTrue(eligible_learner(user))
+        self.assertFalse(eligible_learner(user))
 
     def test_existing_user_global_profile_not_changed(self):
         user = User.objects.create_user("09121234569", first_name="original")
@@ -370,7 +377,9 @@ class PhaseTwoTests(TestCase):
 
     def test_revoke_other_member_effective_and_self_denied(self):
         revoke_grant(self.manager, self.a, self.learner_grant.pk)
-        self.assertFalse(eligible_learner(self.learner))
+        self.learner_grant.refresh_from_db()
+        self.assertFalse(self.learner_grant.is_active)
+        self.assertTrue(eligible_learner(self.learner))
         with self.assertRaises(PermissionDenied):
             revoke_grant(self.manager, self.a, self.manager_grant.pk)
 
@@ -401,6 +410,11 @@ class ConcurrentOTPTests(TransactionTestCase):
         Grant.objects.create(
             user=learner, organization=org, role=Role.objects.get(name="learner", organization=None)
         )
+        manager = User.objects.create_superuser("09121234568", "GoodPassword!2030")
+        course = Course.objects.create(
+            organization=org, created_by=manager, title="Concurrent OTP", status="published"
+        )
+        Enrollment.objects.create(course=course, user=learner, created_by=manager)
         SMSProvider.objects.create(
             api_key_ciphertext=encrypt_secret("testonlyproviderkey12345"),
             template="test",

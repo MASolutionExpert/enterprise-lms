@@ -40,6 +40,10 @@ jobs:
           git tag -a "$stable" "$sha" -m "Owner-approved stable promotion of $PRE"
           git push origin "$stable"
           mkdir -p dist
-          gh release download "$PRE" --dir dist
+          git archive --format=tar.gz --prefix=enterprise-lms/ --output="dist/enterprise-lms-${stable}.tar.gz" "$sha"
+          if git cat-file -e "$sha:scripts/bootstrap.sh" 2>/dev/null; then
+            git show "$sha:scripts/bootstrap.sh" > dist/bootstrap.sh
+          fi
+          (cd dist && sha256sum *.tar.gz > SHA256SUMS && if test -f bootstrap.sh; then sha256sum bootstrap.sh >> SHA256SUMS; fi)
           printf 'Approved on real server: %s\nSource prerelease: %s\nImmutable commit: %s\n' "$APPROVAL" "$PRE" "$sha" > /tmp/notes.md
           gh release create "$stable" dist/* --title "$stable" --notes-file /tmp/notes.md

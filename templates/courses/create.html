@@ -1,0 +1,10 @@
+{% extends 'portal/base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}ساخت دوره | آموزش سازمانی{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">دوره جدید</span><h1>ساخت دوره</h1><p>شماره‌های مجاز و مشخصات دوره را در یک مرحله ذخیره کنید.</p></div><a href="{% url 'courses:list' organization.pk %}">بازگشت به دوره‌ها</a></div>
+{% include 'courses/import_result.html' %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if can_enroll %}<section class="panel mb-4"><div class="panel-heading"><div><h2>۱. فراگیران مجاز</h2><p>اختیاری؛ می‌توانید بعداً در تب فراگیران تکمیل کنید. ورودی نادرست باعث ثبت ناقص نمی‌شود.</p></div></div>{% bootstrap_form enroll_form %}</section>{% endif %}
+<section class="panel"><div class="panel-heading"><div><h2>۲. مشخصات دوره</h2><p>پیش‌نویس برای فراگیر قابل مشاهده نیست؛ انتشار، دسترسی ثبت‌نام‌های فعال را برقرار می‌کند.</p></div></div>{% bootstrap_form form %}<button class="btn btn-primary" type="submit">ذخیره دوره</button></section></form>
+{% endblock %}

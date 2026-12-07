@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}
+{% block title %}دوره‌ها | آموزش سازمانی{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">مسیر یادگیری سازمان</span><h1>دوره‌ها</h1><p>دوره، زمان‌بندی و فهرست مجاز هر کلاس را مستقل مدیریت کنید.</p></div>{% if can_create %}<a class="btn btn-primary" href="{% url 'courses:create' organization.pk %}">+ ساخت دوره</a>{% endif %}</div>
+<section class="panel"><div class="panel-heading"><h2>دوره‌های در محدوده دسترسی شما</h2><span class="pill">{{ page_obj.paginator.count }} دوره</span></div>
+{% for course in page_obj %}<article class="organization-row"><span class="organization-icon" aria-hidden="true">▣</span><div><h3>{{ course.title }}</h3><small>{{ course.get_status_display }} · شروع: {{ course.starts_at|date:'Y/m/d H:i'|default:'تعیین نشده' }} UTC</small></div><a class="organization-link" href="{% url 'courses:detail' organization.pk course.pk %}">جزئیات دوره ←</a></article>{% empty %}<div class="empty-state"><h3>هنوز دوره‌ای در این محدوده نیست</h3><p>{% if can_create %}اولین دوره را بسازید و شماره‌های مجاز را وارد کنید.{% else %}برای تخصیص دوره با مدیر سازمان تماس بگیرید.{% endif %}</p></div>{% endfor %}
+{% include 'courses/pagination.html' %}</section>
+{% endblock %}

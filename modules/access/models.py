@@ -76,6 +76,13 @@ class Grant(models.Model):
             raise ValidationError("نقش متعلق به سازمان دیگری است")
         if (self.resource_type == "organization") != (self.resource_id is None):
             raise ValidationError("محدوده دسترسی معتبر نیست")
+        if self.resource_type == "course" and self.resource_id:
+            from modules.courses.models import Course
+
+            if not Course.objects.filter(
+                pk=self.resource_id, organization_id=self.organization_id
+            ).exists():
+                raise ValidationError("دوره متعلق به این سازمان نیست یا وجود ندارد")
 
     def save(self, *args, **kwargs):
         self.full_clean()

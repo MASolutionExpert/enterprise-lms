@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}{{ course.title }} | آموزش سازمانی{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">مدیریت دوره</span><h1>{{ course.title }}</h1><p>{{ course.get_status_display }} · {{ organization.name }}</p></div><a href="{% url 'courses:list' organization.pk %}">همه دوره‌ها</a></div>
+{% include 'courses/tabs.html' %}
+<section class="panel">{% if can_edit %}<form method="post">{% csrf_token %}{% bootstrap_form form %}<button class="btn btn-primary" type="submit">ذخیره مشخصات</button></form>{% else %}<h2>مشخصات دوره</h2><p class="course-description">{{ course.description|linebreaksbr }}</p><dl><dt>شروع (UTC)</dt><dd>{{ course.starts_at|date:'Y/m/d H:i'|default:'تعیین نشده' }}</dd><dt>پایان (UTC)</dt><dd>{{ course.ends_at|date:'Y/m/d H:i'|default:'تعیین نشده' }}</dd></dl>{% endif %}</section>
+{% endblock %}

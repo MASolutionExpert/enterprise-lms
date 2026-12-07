@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0-alpha.1 — فاز ۳ (کاندید)
+- Course/Enrollment، migration، course scope واقعی، transaction و audit.
+- شماره تکی/لیست/Excel با openpyxl/defusedxml، خطای ردیف، dedup و import اتمیک.
+- OTP و داشبورد فقط از enrollment مجاز و session SMS؛ عضویت به تنهایی ورود نمی‌دهد.
+- پنل دوره/فراگیر، لغو/فعال‌سازی و pagination واقعی.
+- نصاب standalone whiptail، پیش‌نیاز Ubuntu/Docker، release+SHA256، منوی عملیات و recovery.
+- api/worker غیرroot و فقط‌خواندنی؛ CI bootstrap Ubuntu 24.04.
+- انتشار نیازمند دسترسی GitHub و CI؛ live SMS/TLS سرور مالک تأیید نشده‌اند.
+
+## 0.3.0-alpha.1 — فاز ۳ (کاندید)
+- Course/Enrollment با migration، کنترل course scope واقعی، transaction و audit.
+- شماره تکی/لیست/Excel با openpyxl و defusedxml، گزارش خطای ردیف، dedup و import اتمیک.
+- OTP و داشبورد learner فقط بر پایه enrollment مجاز و session SMS تأییدشده؛ نقش learner به تنهایی ورود نمی‌دهد.
+- پنل SSR دوره، فراگیران، لغو/فعال‌سازی و pagination بدون داده نمایشی.
+- نصاب standalone با whiptail، پیش‌نیاز خودکار Ubuntu/Docker، انتخاب release+SHA256، menu عملیات و recovery امن.
+- api/worker غیرroot و filesystem فقط‌خواندنی؛ CI bootstrap تعاملی Ubuntu 24.04 افزوده شد.
+- انتشار فقط پس از تأیید دسترسی GitHub و موفقیت CI؛ live SMS/TLS سرور مالک هنوز تأیید نشده‌اند.
+
 ## 0.2.0-alpha.1 — فاز ۲
 - پنل‌های Django SSR با Bootstrap RTL، فونت محلی، فرم‌های واقعی و CSP.
 - تنظیمات provider با Fernet/MultiFernet و کلید مستقل محیط؛ secret masking.

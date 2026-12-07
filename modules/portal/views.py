@@ -31,12 +31,18 @@ def organizations_for(user):
         is_active=True, grant__user=user, grant__is_active=True
     ).distinct()
     if not user.is_staff:
-        return candidates.filter(
-            grant__role__name="learner",
-            grant__role__organization__isnull=True,
-            grant__role__is_active=True,
-        ).distinct()
-    ids = [o.pk for o in candidates if has_capability(user, "organization.read", o)]
+        from modules.courses.services import learner_enrollments
+
+        return Organization.objects.filter(
+            pk__in=learner_enrollments(user).values_list("course__organization_id", flat=True)
+        ).order_by("name")
+    from modules.courses.services import management_courses
+
+    ids = [
+        o.pk
+        for o in candidates
+        if has_capability(user, "organization.read", o) or management_courses(user, o).exists()
+    ]
     return candidates.filter(pk__in=ids).order_by("name")
 
 
@@ -137,12 +143,29 @@ def dashboard(request):
         logout(request)
         return redirect("portal:login")
     context = portal_context(request)
+    if not request.user.is_staff:
+        if request.session.get("auth_method") != "sms" or not request.user.is_verified():
+            logout(request)
+            return redirect("portal:login")
+        from django.core.paginator import Paginator
+
+        from modules.courses.services import learner_enrollments
+
+        context["page_obj"] = Paginator(
+            learner_enrollments(request.user).order_by("-course__created_at"), 25
+        ).get_page(request.GET.get("page"))
     if (
         request.user.is_staff
         and not request.user.is_superuser
         and context["organizations"].count() == 1
     ):
-        return redirect("portal:organization", organization_id=context["organizations"].first().pk)
+        organization = context["organizations"].first()
+        target = (
+            "portal:organization"
+            if has_capability(request.user, "organization.read", organization)
+            else "courses:list"
+        )
+        return redirect(target, organization_id=organization.pk)
     if request.user.is_superuser:
         context.update(
             organization_count=Organization.objects.count(),
@@ -196,7 +219,10 @@ def create_organization(request):
 def members(request, organization_id):
     organization = scoped_organization(request, organization_id, "users.manage")
     rows = (
-        User.objects.filter(grants__organization=organization, grants__is_active=True)
+        User.objects.filter(
+            Q(grants__organization=organization, grants__is_active=True)
+            | Q(enrollments__course__organization=organization, enrollments__is_active=True)
+        )
         .distinct()
         .order_by("phone")
     )

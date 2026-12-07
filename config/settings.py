@@ -1,11 +1,18 @@
 import os
+import re
 from pathlib import Path
 
 from csp.constants import NONE, SELF
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-RELEASE_VERSION = (BASE_DIR / "VERSION").read_text().strip()
+SOURCE_VERSION = (BASE_DIR / "VERSION").read_text().strip()
+RELEASE_VERSION = os.environ.get("LMS_DEPLOYMENT_VERSION", SOURCE_VERSION)
+if (
+    not re.fullmatch(r"\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?", RELEASE_VERSION)
+    or RELEASE_VERSION.split("-", 1)[0] != SOURCE_VERSION.split("-", 1)[0]
+):
+    raise ImproperlyConfigured("Deployment version does not match source version")
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("REPLACE_"):
     raise ImproperlyConfigured(
@@ -33,6 +40,7 @@ INSTALLED_APPS = [
     "modules.audit",
     "modules.integrations",
     "modules.portal",
+    "modules.courses",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -87,6 +95,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 LANGUAGE_CODE = "fa"
 TIME_ZONE = "UTC"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 3 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"

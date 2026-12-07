@@ -1,0 +1,9 @@
+{% extends 'portal/base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}فراگیران مجاز | {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">فهرست دسترسی</span><h1>{{ course.title }}</h1><p>ثبت‌نام تنها برای همین دوره است؛ عضویت سازمانی مجوز شرکت در کلاس نیست.</p></div><span class="pill">{{ page_obj.paginator.count }} ثبت‌نام</span></div>
+{% include 'courses/tabs.html' %}{% include 'courses/import_result.html' %}
+<section class="panel mb-4"><h2>افزودن فراگیر</h2>{% if course.status == 'archived' %}<p>دوره بایگانی است؛ برای ثبت‌نام جدید ابتدا وضعیت دوره را تغییر دهید.</p>{% else %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{% bootstrap_form form %}<button class="btn btn-primary" type="submit">اعتبارسنجی و ثبت فهرست</button></form>{% endif %}</section>
+<section class="panel"><h2>ثبت‌نام‌های دوره</h2><div class="table-responsive"><table class="table"><thead><tr><th>شماره تماس</th><th>نام</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{% for enrollment in page_obj %}<tr><td class="mono" dir="ltr">{{ enrollment.user.phone }}</td><td>{{ enrollment.user.get_full_name|default:'تکمیل نشده' }}</td><td>{% if enrollment.is_active %}فعال{% else %}لغوشده{% endif %}</td><td>{% if enrollment.is_active %}<form method="post" action="{% url 'courses:revoke' organization.pk course.pk enrollment.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">لغو ثبت‌نام</button></form>{% else %}<small>برای فعال‌سازی، شماره را دوباره وارد کنید</small>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">شماره‌ای ثبت نشده؛ از فرم بالا فهرست مجاز را وارد کنید.</td></tr>{% endfor %}</tbody></table></div>{% include 'courses/pagination.html' %}</section>
+{% endblock %}

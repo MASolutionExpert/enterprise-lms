@@ -1,0 +1,2 @@
+{% if result.errors %}<section class="alert alert-danger" role="alert"><h2 class="h6">خطاهای ورودی — هیچ تغییری ثبت نشد</h2><ul class="mb-0">{% for row, error in result.errors %}<li>{{ row }}: {{ error }}</li>{% endfor %}</ul></section>{% endif %}
+{% if result.duplicates %}<p class="text-muted">{{ result.duplicates }} شماره تکراری در ورودی شناسایی شد.</p>{% endif %}

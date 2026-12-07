@@ -32,6 +32,8 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     networks: [internal]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=128m"]
   worker:
     image: enterprise-lms-local:current
     stop_grace_period: 45s
@@ -44,6 +46,8 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     networks: [internal, public]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=128m"]
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped

@@ -13,6 +13,7 @@ from django.utils import timezone
 from modules.access.models import Capability, Grant, Role
 from modules.access.policy import has_capability
 from modules.audit.models import AuditEvent
+from modules.courses.models import Course
 from modules.identity.models import LoginWindow, User
 from modules.identity.phones import normalize_phone
 from modules.identity.throttle import allow_attempt
@@ -93,7 +94,7 @@ class FoundationTests(TestCase):
 
     def test_course_scoped_grant(self):
         self.grant.delete()
-        course = uuid.uuid4()
+        course = Course.objects.create(organization=self.a, created_by=self.user, title="Scoped").pk
         Grant.objects.create(
             user=self.user,
             organization=self.a,
