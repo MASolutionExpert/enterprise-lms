@@ -62,7 +62,154 @@ class InstallerTests(TestCase):
         obj.compose = Mock(return_value=SimpleNamespace(returncode=0))
         obj.backup = Mock(return_value="original-backup.dump")
         obj.point_current = Mock()
+        obj.verify_data_layout = Mock()
         return obj
+
+    def release(self, tag, complete=True, **kwargs):
+        names = [f"enterprise-lms-{tag}.tar.gz", "bootstrap.sh", "SHA256SUMS"]
+        if complete:
+            names.append("setup.sh")
+        return {
+            "tag_name": tag,
+            **kwargs,
+            "assets": [
+                {
+                    "name": name,
+                    "browser_download_url": f"https://github.com/{installer.REPO}/releases/download/{tag}/{name}",
+                }
+                for name in names
+            ],
+        }
+
+    def test_latest_preview_is_semver_not_api_order_and_skips_incomplete(self):
+        batch = [
+            self.release("v0.3.0-alpha.2"),
+            self.release("v0.3.0-alpha.10"),
+            self.release("v0.4.0-alpha.1", complete=False),
+            self.release("v0.5.0", draft=True),
+        ]
+
+        def download(url, target, limit):
+            target.write_text(json.dumps(batch))
+
+        self.assertEqual(installer.select_release(download=download)["tag_name"], "v0.3.0-alpha.10")
+
+    def test_stable_channel_never_selects_prerelease(self):
+        batch = [
+            self.release("v0.3.0", prerelease=False),
+            self.release("v0.4.0-alpha.1", prerelease=True),
+        ]
+
+        def download(url, target, limit):
+            target.write_text(json.dumps(batch))
+
+        self.assertEqual(
+            installer.select_release("stable", download=download)["tag_name"], "v0.3.0"
+        )
+
+    def test_exact_version_missing_or_incomplete_fails_closed(self):
+        batch = [self.release("v0.3.0-alpha.2"), self.release("v0.3.0-alpha.1", complete=False)]
+
+        def download(url, target, limit):
+            target.write_text(json.dumps(batch))
+
+        for version in ("v0.3.0-alpha.1", "v0.9.0"):
+            with self.assertRaises(installer.InstallerError):
+                installer.select_release(version=version, download=download)
+
+    def test_launcher_verifies_bootstrap_before_running_exact_selected_version(self):
+        batch = [self.release("v0.3.0-alpha.2")]
+        payload = b"#!/bin/bash\nexit 0\n"
+
+        def download(url, target, limit):
+            if target.name == "releases.json":
+                target.write_text(json.dumps(batch))
+            elif target.name == "bootstrap.sh":
+                target.write_bytes(payload)
+            else:
+                target.write_text(hashlib.sha256(payload).hexdigest() + "  bootstrap.sh\n")
+
+        runner = Mock(return_value=SimpleNamespace(returncode=0))
+        installer.launch_release("apply", "preview", None, download, runner)
+        self.assertEqual(
+            runner.call_args.args[0][2:],
+            ["apply", "--channel", "preview", "--version", "v0.3.0-alpha.2"],
+        )
+        batch[0]["assets"][1]["digest"] = "sha256:" + "0" * 64
+        runner.reset_mock()
+        with self.assertRaises(installer.InstallerError):
+            installer.launch_release("apply", "preview", None, download, runner)
+        runner.assert_not_called()
+
+    def test_apply_installs_when_no_state_and_does_not_reinstall_managed_host(self):
+        obj = installer.Installer(self.ui, registry=self.root / "absent.json")
+        obj.install = Mock()
+        obj.dispatch("apply")
+        obj.install.assert_called_once()
+        obj = self.managed("v0.3.0-alpha.2")
+        obj.selected_release = Mock(return_value=self.release("v0.3.0-alpha.2"))
+        obj.install = Mock()
+        obj.dispatch("apply")
+        obj.install.assert_not_called()
+        obj.compose.assert_not_called()
+        obj.backup.assert_not_called()
+
+    def test_apply_updates_automatically_without_version_menu(self):
+        obj = self.managed("v0.3.0-alpha.1")
+        obj.selected_release = Mock(return_value=self.release("v0.3.0-alpha.2"))
+        obj.stage = Mock(return_value="v0.3.0-alpha.2")
+        obj.dispatch("apply")
+        self.assertEqual(obj.state["current"], "v0.3.0-alpha.2")
+        self.ui.choose.assert_not_called()
+        self.ui.confirm.assert_not_called()
+        obj.backup.assert_called_once()
+
+    def test_volume_or_postgres_major_change_aborts_before_build_and_backup(self):
+        for old_layout, old_major in (
+            ({"db": "other_volume"}, "17"),
+            ({"db": "same_volume"}, "18"),
+        ):
+            obj = self.managed()
+            obj.verify_data_layout = installer.Installer.verify_data_layout.__get__(obj)
+            obj.data_layout = Mock(
+                side_effect=[({"db": "same_volume"}, "17"), (old_layout, old_major)]
+            )
+            with self.assertRaises(installer.InstallerError):
+                obj.deploy("v0.3.0-alpha.2")
+            obj.backup.assert_not_called()
+            self.assertEqual([call.args[1] for call in obj.compose.call_args_list], ["config"])
+
+    def test_missing_existing_volume_aborts_and_new_install_rejects_orphans(self):
+        for previous, status in (("v0.3.0-alpha.1", 1), (None, 0)):
+            obj = self.managed()
+            obj.verify_data_layout = installer.Installer.verify_data_layout.__get__(obj)
+            obj.data_layout = Mock(return_value=({"db": "enterprise-lms_postgres_data"}, "17"))
+            obj.runner = Mock(return_value=SimpleNamespace(returncode=status))
+            with self.assertRaises(installer.InstallerError):
+                obj.verify_data_layout(previous, "v0.3.0-alpha.2")
+
+    def test_data_layout_reads_resolved_named_volumes_and_rejects_bind_database(self):
+        obj = self.managed()
+        config = {"services": {}, "volumes": {}}
+        for service, target, volume in (
+            ("db", "/var/lib/postgresql/data", "postgres_data"),
+            ("api", "/app/staticfiles", "static_files"),
+            ("proxy", "/data", "caddy_data"),
+            ("proxy", "/config", "caddy_config"),
+        ):
+            config["services"].setdefault(service, {"volumes": []})["volumes"].append(
+                {"type": "volume", "target": target, "source": volume}
+            )
+            config["volumes"][volume] = {"name": "enterprise-lms_" + volume}
+        config["services"]["db"]["image"] = "postgres:17-alpine"
+        obj.compose = Mock(return_value=SimpleNamespace(stdout=json.dumps(config)))
+        layout, major = obj.data_layout("v0.3.0-alpha.2")
+        self.assertEqual(major, "17")
+        self.assertEqual(layout["db:/var/lib/postgresql/data"], "enterprise-lms_postgres_data")
+        config["services"]["db"]["volumes"][0]["type"] = "bind"
+        obj.compose.return_value.stdout = json.dumps(config)
+        with self.assertRaises(installer.InstallerError):
+            obj.data_layout("v0.3.0-alpha.2")
 
     def test_checksum_exact_match_and_mismatch(self):
         target = self.root / "release.tar.gz"
@@ -283,8 +430,11 @@ class InstallerTests(TestCase):
 
     def test_bootstrap_generated_exactly_and_shell_syntax_valid(self):
         before = (ROOT / "scripts/bootstrap.sh").read_bytes()
+        launcher_before = (ROOT / "scripts/setup.sh").read_bytes()
         subprocess.run(["python3", str(ROOT / "scripts/build-bootstrap.py")], check=True)
         self.assertEqual(before, (ROOT / "scripts/bootstrap.sh").read_bytes())
+        self.assertEqual(launcher_before, (ROOT / "scripts/setup.sh").read_bytes())
+        subprocess.run(["bash", "-n", str(ROOT / "scripts/setup.sh")], check=True)
         subprocess.run(["bash", "-n", str(ROOT / "scripts/bootstrap.sh")], check=True)
         text = before.decode()
         self.assertLess(text.index("apt-get install"), text.index("python3 - --lock-fd"))

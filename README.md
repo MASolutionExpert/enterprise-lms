@@ -1,6 +1,6 @@
 # سامانه آموزش سازمانی
 
-**وضعیت: فاز ۳ — کاندید `v0.3.0-alpha.1`، نه یک LMS کامل. انتشار فقط با release موفق GitHub معتبر است.**
+**وضعیت: فاز ۳ — اصلاح نصاب `v0.3.0-alpha.2`، نه یک LMS کامل. نسخه قابل نصب فقط release موفق GitHub است؛ stable/latest نیازمند تأیید مالک است.**
 
 این پروژه از پایه با backend واقعی، PostgreSQL و دسترسی سازمانی ساخته می‌شود. توسعه هر فاز بعدی فقط با تأیید مالک ادامه دارد. مرجع الزام‌آور کار تمام ایجنت‌ها: [AGENTS.md](AGENTS.md).
 
@@ -23,7 +23,19 @@
 
 پیش‌نیاز: **Ubuntu 24.04 amd64/arm64**، دسترسی sudo، یک دامنه با رکورد DNS صحیح، پورت‌های TCP 80/443 آزاد و اینترنت برای دریافت image/dependencyها. برآورد اولیه فاز هسته: ۲ vCPU، ۴ GB RAM و ۲۰ GB دیسک؛ سرور PlugNMeet جداست و منابع رسانه‌ای به این عدد اضافه می‌شود.
 
-نصاب standalone برای اجرای یک‌فرمانی curl از GitHub طراحی شده؛ پس از انتشار، لینک واقعی bootstrap همان نسخه ارائه می‌شود. پیش‌نیازها قبل از منو خودکار آماده می‌شوند؛ Python پروژه، pip، PostgreSQL و Compose دستی لازم نیستند. خود curl برای اجرای فرمان curl باید روی host وجود داشته باشد. راهنمای [نصب و عملیات](docs/INSTALLER.md).
+### یک فرمان ثابت برای نصب اولیه و تمام آپدیت‌ها
+
+این بلوک را یک‌جا در terminal سرور اجرا کنید؛ حتی curl/certificates در صورت نیاز خودکار نصب می‌شوند:
+
+```bash
+sudo bash -c 'set -euo pipefail
+if ! command -v curl >/dev/null || ! test -s /etc/ssl/certs/ca-certificates.crt; then apt-get update; apt-get install -y curl ca-certificates; fi
+curl -fsSL --retry 3 --proto "=https" https://raw.githubusercontent.com/MASolutionExpert/enterprise-lms/main/scripts/setup.sh | bash'
+```
+
+اجرای اول دامنه، مسیر و حساب مدیریتی را می‌گیرد و ابزارهای host/container را آماده می‌کند. اجرای بعدی نصب موجود را تشخیص می‌دهد و جدیدترین **release کامل preview** را خودکار می‌گیرد؛ انتخاب نسخه و تغییر لینک لازم نیست. اگر همان نسخه نصب است، بدون build/restart/migration خارج می‌شود. کد برنامه از main نصب نمی‌شود: launcher فقط bootstrap و بسته checksumدار release موفق را دریافت می‌کند.
+
+برای منوی عملیات، stable، نسخه مشخص و recovery، [راهنمای کامل نصب و نگهداری](docs/INSTALLER.md) را بخوانید. نسخه‌های قدیمی بدون setup asset در انتخاب خودکار شرکت نمی‌کنند؛ نصب managed نسخه `v0.3.0-alpha.1` قابل ارتقاست.
 
 installer، در صورت نبودن، Docker و Compose را از بسته‌های Ubuntu نصب می‌کند؛ کلید تصادفی و رمز دیتابیس را در `.env` با permission 600 می‌سازد؛ دیتابیس، migration، seed، static files، Gunicorn و Caddy را راه‌اندازی می‌کند. در پایان شماره و رمز superadmin به‌صورت interactive دریافت می‌شود. هیچ رمز پیش‌فرض مشترکی وجود ندارد.
 
@@ -57,11 +69,11 @@ installer، در صورت نبودن، Docker و Compose را از بسته‌ه
 ## backup و ارتقا
 
 ```sh
-sudo bash scripts/bootstrap.sh backup
-sudo bash scripts/bootstrap.sh update
+sudo bash /opt/enterprise-lms/current/scripts/bootstrap.sh backup
+sudo bash /opt/enterprise-lms/current/scripts/setup.sh update
 ```
 
-ارتقا را در همان پوشه deployment انجام دهید و `.env` و volumeها را نگه دارید. backup شامل دیتابیس است؛ `.env` و تنظیمات deployment را جداگانه رمزگذاری و خارج از سرور نگهداری کنید. `docker compose down -v` ممنوع است. بازگردانی دستی و جزئیات downtime در [راهنمای عملیات](docs/OPERATIONS.md).
+فرمان ثابت نصب از هر directory قابل اجراست. `.env`، Compose project و named volumeها حفظ می‌شوند؛ تغییر mount/name یا major PostgreSQL و نبود volume موجود update را متوقف می‌کند. backup قبل از توقف برنامه اجباری است؛ backup و کلید رمزنگاری را خارج سرور نیز نگه دارید. `docker compose down -v` ممنوع است. [راهنمای نصاب](docs/INSTALLER.md) مرجع نصب managed است؛ [عملیات دستی](docs/OPERATIONS.md) برای نگهداری تخصصی است.
 
 ## توسعه و انتشار
 
@@ -82,6 +94,6 @@ CI شامل PostgreSQL واقعی، lint/format، deployment security checks، c
 ## راه‌اندازی واقعی پیامک
 با superadmin به `/settings/integrations/` بروید، کلید و نام template تأیید کاوه‌نگار را وارد و ارسال را فعال کنید. کلید فقط masked است و مقدار قدیمی دوباره render نمی‌شود. API و database خصوصی هستند؛ worker همان برنامه برای ارسال اینترنت دارد. qcluster باید running باشد؛ کد در صف خام ذخیره نمی‌شود. شماره کاربر را در دوره منتشرشده ثبت‌نام کنید و از مسیر `/` OTP را تست کنید.
 
-installer/upgrade، `LMS_ENCRYPTION_KEYS` را مستقل از Django secret و فقط در صورت نبود ایجاد می‌کند. این کلید را کنار backup محیط به‌صورت امن حفظ کنید؛ بدون آن اسرار provider بازیابی نمی‌شوند. SMS در log/UI نمایش داده نمی‌شود و هیچ provider نمایشی/console در runtime نداریم.
+نصاب فقط در نصب اولیه `LMS_ENCRYPTION_KEYS` را مستقل از Django secret می‌سازد؛ update آن را بازتولید نمی‌کند و نبود کلید موجود را خطا می‌داند. کلید را کنار backup محیط امن حفظ کنید؛ بدون آن اسرار provider بازیابی نمی‌شوند. SMS در log/UI نمایش داده نمی‌شود و provider نمایشی/console در runtime نداریم.
 
 `config.preview` فقط برای نمایش محلی/آزمون و سرو static بدون Caddy است؛ production همیشه `config.wsgi` با HTTPS و تنظیمات امن پیش‌فرض اجرا می‌شود. ابزار preview، deployment روی سرور واقعی نیست.

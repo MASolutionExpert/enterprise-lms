@@ -1,5 +1,11 @@
 # دفتر ارزیابی پکیج‌ها — 2026-12-04
 
+## اصلاح نصاب — 2026-12-08
+- مستندات رسمی Docker Compose named volumes و GitHub REST Releases دوباره بررسی شدند: volume از کانتینر مستقل است و latest API پیش‌انتشارها را برنمی‌گرداند. کانال preview از list releases و ترتیب SemVer با شرط asset کامل استفاده می‌کند؛ بدون clone/اجرای کد آزمایش‌نشده main.
+- Docker Compose بالغ، PostgreSQL pg_dump، Bash/whiptail و Python standard library موجود حفظ شدند. افزودن Ansible/SDK GitHub/Textual به host برای این دامنه محدود پوشش کافی بدون هزینه bootstrap اضافه ندارد؛ orchestrator یا primitive رمزنگاری تازه ساخته نشد. انتخاب نسخه، کنترل asset و سیاست lifecycle glue پروژه روی API و Compose رسمی‌اند.
+- مرزها: SHA256/digest کنترل صحت در اعتماد GitHub/TLS است، نه امضای مستقل؛ major PostgreSQL خودکار ارتقا نمی‌یابد؛ volume جای backup خارج سرور نیست. شرط ۸۰٪ یا «بدون باگ» برای بسته‌ای بدون شواهد ادعا نمی‌شود.
+- منابع رسمی بررسی‌شده: https://docs.docker.com/reference/compose-file/volumes/ و https://docs.github.com/en/rest/releases/releases . صفحات رسمی دریافت و رفتار با تست انتخاب release و recreate واقعی PostgreSQL بررسی شد.
+
 ## بررسی فاز سوم — 2026-12-06
 - openpyxl 3.1.5 (MIT): engine بالغ خواندن xlsx، read_only و نوع سلول؛ انتخاب همراه defusedxml 0.7.1 (PSF) و محدودیت ZIP/XML/ردیف. نسخه قدیمی defusedxml به معنی تضمین نگهداری فعال نیست؛ audit و تست دفاعی همچنان لازم‌اند.
 - django-import-export 4.4.6 (BSD) و Resource/dry-run/queryset scoped بررسی شدند؛ import مدل عمومی، ثبت‌نام دو مدل User/Enrollment با حفظ profile و deny حساب مدیریتی را خودکار حل نمی‌کند. برای ورودی محدود یک ستون، openpyxl با glue transaction دامنه‌ای انتخاب شد؛ backend import عمومی موازی اضافه نشد.

@@ -67,6 +67,8 @@ REGISTRY = Path("/var/lib/enterprise-lms/installation.json")
 LOCK = Path("/run/enterprise-lms/installer.lock")
 TAG = re.compile(r"v\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?")
 ACTIONS = (
+    "apply",
+    "menu",
     "install",
     "update",
     "status",
@@ -246,6 +248,54 @@ def release_list(include_prerelease, download=fetch):
     return releases
 
 
+def select_release(channel="preview", version=None, download=fetch):
+    releases = release_list(channel == "preview", download)
+    eligible = []
+    for release in releases:
+        tag = release["tag_name"]
+        names = [asset.get("name") for asset in release.get("assets", [])]
+        required = (f"enterprise-lms-{tag}.tar.gz", "bootstrap.sh", "setup.sh", "SHA256SUMS")
+        if all(names.count(name) == 1 for name in required):
+            eligible.append(release)
+    if version:
+        eligible = [release for release in eligible if release["tag_name"] == version]
+    if not eligible:
+        raise InstallerError("No complete published release matches the requested channel/version.")
+    return max(eligible, key=lambda release: version_key(release["tag_name"]))
+
+
+def launch_release(action, channel, version, download=fetch, runner=subprocess.run):
+    release = select_release(channel, version, download)
+    tag = release["tag_name"]
+    with tempfile.TemporaryDirectory(prefix="enterprise-lms-launch-") as directory:
+        directory = Path(directory)
+        for name in ("bootstrap.sh", "SHA256SUMS"):
+            asset = next(asset for asset in release["assets"] if asset["name"] == name)
+            url = asset["browser_download_url"]
+            if not url.startswith(f"https://github.com/{REPO}/releases/download/{tag}/"):
+                raise InstallerError("Untrusted bootstrap release asset.")
+            target = directory / name
+            download(url, target, 2 * 1024 * 1024)
+            digest = asset.get("digest")
+            if digest and digest != "sha256:" + hashlib.sha256(target.read_bytes()).hexdigest():
+                raise InstallerError("Bootstrap asset does not match GitHub digest.")
+        verify_checksum(directory / "bootstrap.sh", directory / "SHA256SUMS")
+        result = runner(
+            [
+                "bash",
+                str(directory / "bootstrap.sh"),
+                action,
+                "--channel",
+                channel,
+                "--version",
+                tag,
+            ],
+            stdin=subprocess.DEVNULL,
+        )
+        if result.returncode:
+            raise InstallerError("Released installer failed; no automatic downgrade or DB restore.")
+
+
 def verify_checksum(archive, checksums):
     matches = []
     for line in checksums.read_text().splitlines():
@@ -357,8 +407,17 @@ class Terminal:
 
 
 class Installer:
-    def __init__(self, terminal, registry=REGISTRY, runner=subprocess.run, download=fetch):
+    def __init__(
+        self,
+        terminal,
+        registry=REGISTRY,
+        runner=subprocess.run,
+        download=fetch,
+        channel="preview",
+        version=None,
+    ):
         self.ui, self.registry, self.runner, self.download = terminal, registry, runner, download
+        self.channel, self.version = channel, version
         self.state = json.loads(registry.read_text()) if registry.exists() else None
         if self.state:
             root = Path(self.state["root"])
@@ -379,19 +438,9 @@ class Installer:
         atomic_json(self.registry, self.state)
 
     def selected_release(self):
-        include = self.ui.confirm(
-            "Allow unapproved alpha/beta/rc prereleases? Default is NO. Phase 3 is a prerelease."
-        )
-        releases = release_list(include, self.download)
-        if not releases:
-            raise InstallerError(
-                "No eligible releases. Explicitly allow prereleases to test Phase 3."
-            )
-        options = [(r["tag_name"], r.get("name") or r["tag_name"]) for r in releases[:50]]
-        tag = self.ui.choose("Select an exact published version (no automatic latest)", options)
-        if tag == "quit":
-            raise InstallerError("Release selection cancelled.")
-        return next(r for r in releases if r["tag_name"] == tag)
+        release = select_release(self.channel, self.version, self.download)
+        self.ui.say(f"Selected {release['tag_name']} from {self.channel} channel.")
+        return release
 
     def stage(self, release):
         tag = release["tag_name"]
@@ -562,9 +611,53 @@ class Installer:
         )
         return str(target)
 
+    def data_layout(self, tag):
+        config = json.loads(self.compose(tag, "config", "--format", "json").stdout)
+        layout = {}
+        for service, target in (
+            ("db", "/var/lib/postgresql/data"),
+            ("api", "/app/staticfiles"),
+            ("proxy", "/data"),
+            ("proxy", "/config"),
+        ):
+            mounts = [
+                mount
+                for mount in config["services"][service].get("volumes", [])
+                if mount["target"] == target and mount["type"] == "volume"
+            ]
+            if len(mounts) != 1:
+                raise InstallerError("Persistent named-volume mount missing or changed.")
+            layout[service + ":" + target] = config["volumes"][mounts[0]["source"]]["name"]
+        image = config["services"]["db"]["image"]
+        major = re.fullmatch(r"postgres:(\d+)(?:[.\d]*)(?:-[\w.]+)?(?:@sha256:[a-f0-9]+)?", image)
+        if not major:
+            raise InstallerError("Unsupported PostgreSQL image; manual migration review required.")
+        return layout, major[1]
+
+    def verify_data_layout(self, previous, tag):
+        layout, major = self.data_layout(tag)
+        if previous:
+            old_layout, old_major = self.data_layout(previous)
+            if layout != old_layout or major != old_major:
+                raise InstallerError("Volume layout or PostgreSQL major changed; update refused.")
+        for name in set(layout.values()):
+            result = self.runner(
+                ["docker", "volume", "inspect", name],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            if previous and result.returncode:
+                raise InstallerError("Existing persistent volume missing; update refused.")
+            if not previous and not result.returncode:
+                raise InstallerError("Existing project volume found; initial install refused.")
+
     def deploy(self, tag, recovering=False):
         previous = self.state.get("current")
         self.compose(tag, "config", "--quiet")
+        if previous or self.state.get("data_layout_verified") != tag:
+            self.verify_data_layout(previous, tag)
+            self.state["data_layout_verified"] = tag
+            self.save()
         self.ui.say("Building release image; this may take several minutes.")
         self.compose(tag, "build", "--pull")
         preserve_backup = (
@@ -659,6 +752,8 @@ class Installer:
             )
 
     def dispatch(self, action):
+        if action == "apply":
+            action = "update" if self.state else "install"
         if action == "install":
             return self.install()
         if not self.state:
@@ -688,12 +783,13 @@ class Installer:
             )
         if action == "update":
             release = self.selected_release()
-            if version_key(release["tag_name"]) <= version_key(version):
+            if release["tag_name"] == version:
+                self.ui.say(f"Already up to date: {version}. No build, migration or restart.")
+                return
+            if version_key(release["tag_name"]) < version_key(version):
                 raise InstallerError("Update requires a newer version; DB downgrade is forbidden.")
-            if self.ui.confirm(
-                "Upgrade backs up DB and runs migrations. No automatic DB rollback. Continue?"
-            ):
-                self.deploy(self.stage(release))
+            self.ui.say("Updating with DB backup before stop; all persistent data retained.")
+            self.deploy(self.stage(release))
         elif action == "backup":
             self.backup()
         elif action == "status":
@@ -772,11 +868,20 @@ class Installer:
 
 def main():
     parser = argparse.ArgumentParser(description="Local Ubuntu 24.04 LMS installer")
-    parser.add_argument("action", nargs="?", choices=ACTIONS)
+    parser.add_argument("action", nargs="?", choices=ACTIONS, default="apply")
     parser.add_argument("--lock-fd", type=int)
+    parser.add_argument("--channel", choices=("preview", "stable"), default="preview")
+    parser.add_argument("--version")
+    parser.add_argument("--launch", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if os.geteuid() != 0:
         raise InstallerError("Run with sudo on the target Ubuntu 24.04 host.")
+    if args.action == "quit":
+        return
+    if args.version and not TAG.fullmatch(args.version):
+        raise InstallerError("Invalid requested release version.")
+    if args.launch:
+        return launch_release(args.action, args.channel, args.version)
     LOCK.parent.mkdir(exist_ok=True, mode=0o700)
     secure_path(LOCK.parent)
     if LOCK.is_symlink():
@@ -793,15 +898,15 @@ def main():
     except BlockingIOError as exc:
         raise InstallerError("Another installer is running.") from exc
     ui = Terminal()
-    installer = Installer(ui)
-    if args.action:
-        if args.action != "quit":
-            installer.dispatch(args.action)
+    installer = Installer(ui, channel=args.channel, version=args.version)
+    if args.action != "menu":
+        installer.dispatch(args.action)
         return
     while True:
         try:
             action = ui.choose(
-                "Local server operations", [(action, action.title()) for action in ACTIONS]
+                "Local server operations",
+                [(action, action.title()) for action in ACTIONS if action not in ("apply", "menu")],
             )
             if action == "quit":
                 return

@@ -1,13 +1,12 @@
 # Changelog
 
-## 0.3.0-alpha.1 — فاز ۳ (کاندید)
-- Course/Enrollment، migration، course scope واقعی، transaction و audit.
-- شماره تکی/لیست/Excel با openpyxl/defusedxml، خطای ردیف، dedup و import اتمیک.
-- OTP و داشبورد فقط از enrollment مجاز و session SMS؛ عضویت به تنهایی ورود نمی‌دهد.
-- پنل دوره/فراگیر، لغو/فعال‌سازی و pagination واقعی.
-- نصاب standalone whiptail، پیش‌نیاز Ubuntu/Docker، release+SHA256، منوی عملیات و recovery.
-- api/worker غیرroot و فقط‌خواندنی؛ CI bootstrap Ubuntu 24.04.
-- انتشار نیازمند دسترسی GitHub و CI؛ live SMS/TLS سرور مالک تأیید نشده‌اند.
+## 0.3.0-alpha.2 — اصلاح نصب و چرخه عمر داده
+- قانون انتشار prerelease در پایان هر تغییر قابل تحویل؛ stable/latest فقط با تأیید صریح مالک.
+- setup ثابت برای نصب اولیه یا update خودکار به جدیدترین release کامل preview؛ stable و نسخه دقیق اختیاری.
+- دانلود bootstrap از همان release با checksum/digest؛ انتخاب SemVer به‌جای latest API که prerelease را حذف می‌کند.
+- update نسخه برابر بدون build/migration/restart؛ جلوگیری از downgrade و حفظ .env/project/volume.
+- بررسی نام/mount و وجود volumeهای فعلی و ثبات major PostgreSQL پیش از build/backup؛ رد برخورد volume در نصب تازه.
+- تست واقعی PostgreSQL marker بعد از recreate کانتینر/تغییر directory release در CI؛ راهنمای کامل نصب و recovery.
 
 ## 0.3.0-alpha.1 — فاز ۳ (کاندید)
 - Course/Enrollment با migration، کنترل course scope واقعی، transaction و audit.

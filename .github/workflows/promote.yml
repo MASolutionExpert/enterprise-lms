@@ -44,6 +44,9 @@ jobs:
           if git cat-file -e "$sha:scripts/bootstrap.sh" 2>/dev/null; then
             git show "$sha:scripts/bootstrap.sh" > dist/bootstrap.sh
           fi
-          (cd dist && sha256sum *.tar.gz > SHA256SUMS && if test -f bootstrap.sh; then sha256sum bootstrap.sh >> SHA256SUMS; fi)
+          if git cat-file -e "$sha:scripts/setup.sh" 2>/dev/null; then
+            git show "$sha:scripts/setup.sh" > dist/setup.sh
+          fi
+          (cd dist && sha256sum *.tar.gz > SHA256SUMS && for script in bootstrap.sh setup.sh; do if test -f "$script"; then sha256sum "$script" >> SHA256SUMS; fi; done)
           printf 'Approved on real server: %s\nSource prerelease: %s\nImmutable commit: %s\n' "$APPROVAL" "$PRE" "$sha" > /tmp/notes.md
-          gh release create "$stable" dist/* --title "$stable" --notes-file /tmp/notes.md
+          gh release create "$stable" dist/* --latest --title "$stable" --notes-file /tmp/notes.md

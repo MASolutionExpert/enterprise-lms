@@ -21,8 +21,9 @@ jobs:
           mkdir -p dist
           git archive --format=tar.gz --prefix=enterprise-lms/ --output="dist/enterprise-lms-${GITHUB_REF_NAME}.tar.gz" HEAD
           cp scripts/bootstrap.sh dist/bootstrap.sh
-          (cd dist && sha256sum *.tar.gz bootstrap.sh > SHA256SUMS)
+          cp scripts/setup.sh dist/setup.sh
+          (cd dist && sha256sum *.tar.gz bootstrap.sh setup.sh > SHA256SUMS)
       - name: Publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --prerelease --title "$GITHUB_REF_NAME" --notes-file docs/RELEASE-NOTES.md
+        run: gh release create "$GITHUB_REF_NAME" dist/* --prerelease --latest=false --title "$GITHUB_REF_NAME" --notes-file docs/RELEASE-NOTES.md
