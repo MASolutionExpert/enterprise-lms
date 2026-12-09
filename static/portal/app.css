@@ -16,6 +16,15 @@
   font-weight: 700;
   font-display: swap;
 }
+.webinar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.webinar-actions form {
+  margin: 0;
+}
 :root {
   --navy: #0b2433;
   --teal: #087f72;

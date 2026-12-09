@@ -1,0 +1,23 @@
+{% extends 'portal/base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}کلاس آنلاین | {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">مدیریت دوره · کلاس آنلاین</span><h1>{{ course.title }}</h1><p>{{ organization.name }}</p></div><a href="{% url 'courses:list' organization.pk %}">بازگشت به دوره‌ها</a></div>
+{% include 'courses/tabs.html' %}
+<div class="integration-grid">
+<section class="panel"><div class="panel-heading"><div><h2>تنظیمات کلاس</h2><p>تنظیمات جدید در جلسه بعدی اعمال می‌شوند.</p></div><span class="pill">بدون ضبط</span></div>
+<form method="post">{% csrf_token %}{% bootstrap_form form %}<button class="btn btn-primary" type="submit">ذخیره تنظیمات کلاس</button></form>
+<p class="field-note mt-3">غیرفعال‌کردن وبینار، صدور توکن جدید را متوقف می‌کند؛ برای قطع کلاسِ در حال اجرا از «پایان جلسه» استفاده کنید.</p></section>
+<section class="panel"><div class="panel-heading"><div><h2>جلسه آنلاین</h2><p>هر جلسه اتاق مستقل دارد؛ لینک صفحه دوره ثابت می‌ماند.</p></div><span class="pill {% if current.state == 'active' %}status-pill{% endif %}">{% if current %}{{ current.get_state_display }}{% else %}بدون جلسه باز{% endif %}</span></div>
+{% if not integration_enabled %}<div class="alert alert-warning">سوپرادمین باید اتصال PlugNMeet را در تنظیمات سراسری فعال کند.</div>{% endif %}
+{% if current %}<p class="field-note">شناسه اتاق: <bdi>{{ current.room_id }}</bdi></p><p>آخرین بررسی: {{ current.checked_at|date:'Y/m/d H:i'|default:'هنوز تأیید نشده' }}</p>
+<div class="webinar-actions">
+{% if current.state == 'active' %}<form method="post" action="{% url 'webinars:action' organization.pk course.pk 'join' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">ورود مدرس</button></form>{% endif %}
+<form method="post" action="{% url 'webinars:action' organization.pk course.pk 'refresh' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">بررسی وضعیت موتور</button></form>
+<form method="post" action="{% url 'webinars:action' organization.pk course.pk 'end' %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">پایان جلسه</button></form>
+</div>
+{% else %}<p>ابتدا تنظیمات کلاس را ذخیره و دوره را منتشر کنید؛ سپس اتاق را آماده کنید.</p><form method="post" action="{% url 'webinars:action' organization.pk course.pk 'open' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">شروع جلسه جدید</button></form>{% endif %}
+<hr><p>صفحه اختصاصی فراگیران:</p><a href="{% url 'courses:learner' course.pk %}"><bdi>{{ request.get_host }}{% url 'courses:learner' course.pk %}</bdi></a><p class="field-note">این لینک مجوز ورود نیست؛ ورود پیامکی و ثبت‌نام فعال الزامی‌اند. شماره، کلید و توکن مدرس داخل آن نیست.</p></section>
+</div>
+<section class="panel mt-4"><h2>جلسه‌های اخیر</h2><div class="table-responsive"><table class="table"><thead><tr><th>ایجاد (UTC)</th><th>وضعیت</th><th>پایان (UTC)</th></tr></thead><tbody>{% for session in sessions %}<tr><td>{{ session.created_at|date:'Y/m/d H:i' }}</td><td>{{ session.get_state_display }}</td><td>{{ session.ended_at|date:'Y/m/d H:i'|default:'—' }}</td></tr>{% empty %}<tr><td colspan="3">هنوز جلسه‌ای ایجاد نشده است.</td></tr>{% endfor %}</tbody></table></div><p class="field-note">رویدادهای تأییدشده موتور ثبت می‌شوند؛ محاسبه حضور و گزارش نمره مربوط به فاز گزارش‌گیری است، نه صرفاً کلیک روی ورود.</p></section>
+{% endblock %}

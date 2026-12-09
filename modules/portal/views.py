@@ -361,6 +361,9 @@ def integrations(request):
             "webinar_form": webinar_form,
             "sms_has_secret": bool(sms.api_key_ciphertext),
             "webinar_has_secret": bool(webinar.api_secret_ciphertext),
+            "webinar_enabled": webinar.enabled,
+            "webinar_last_tested_at": webinar.last_tested_at,
+            "webinar_last_test_ok": webinar.last_test_ok,
             "sms_enabled": sms.enabled,
         },
     )

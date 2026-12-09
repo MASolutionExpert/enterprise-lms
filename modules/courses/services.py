@@ -36,7 +36,7 @@ def management_courses(user, organization):
         or not organization.is_active
     ):
         return qs.none()
-    codes = ("courses.read", "courses.manage", "enrollments.manage")
+    codes = ("courses.read", "courses.manage", "enrollments.manage", "webinars.manage")
     if any(has_capability(user, code, organization) for code in codes):
         return qs
     ids = Grant.objects.filter(

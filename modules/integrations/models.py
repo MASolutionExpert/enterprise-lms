@@ -47,7 +47,10 @@ class WebinarConfig(models.Model):
     client_url = models.URLField(max_length=500, blank=True, validators=[validate_public_https])
     api_key_ciphertext = models.TextField(blank=True, editable=False)
     api_secret_ciphertext = models.TextField(blank=True, editable=False)
+    enabled = models.BooleanField(default=False)
+    last_tested_at = models.DateTimeField(null=True, blank=True, editable=False)
+    last_test_ok = models.BooleanField(null=True, blank=True, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return "PlugNMeet configuration (connection not yet implemented)"
+        return "PlugNMeet configuration"

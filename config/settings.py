@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "modules.integrations",
     "modules.portal",
     "modules.courses",
+    "modules.webinars",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -56,6 +57,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
+PUBLIC_DOMAIN = os.environ.get("PUBLIC_DOMAIN", "")
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",

@@ -2,7 +2,7 @@
     encode zstd gzip
     header {
         -Server
-        Referrer-Policy "same-origin"
+        ?Referrer-Policy "same-origin"
         Permissions-Policy "camera=(), microphone=(), geolocation=()"
     }
     handle_path /static/* {

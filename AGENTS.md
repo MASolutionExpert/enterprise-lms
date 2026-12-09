@@ -48,6 +48,8 @@
 - ورودی شماره تکی، comma-separated و Excel تک‌ستونی؛ اعتبارسنجی، deduplication و گزارش خطای هر ردیف لازم است.
 - learner فقط دوره‌های enrollment خودش را می‌بیند؛ عضویت در یک سازمان دسترسی به تمام دوره‌ها نیست.
 - PlugNMeet فقط server-side با HMAC رسمی متصل شود؛ توکن moderator هرگز برای learner صادر نشود.
+- اتصال PlugNMeet باید HTTPS با hostname/SNI معتبر، بررسی همه IPهای DNS و pin مقصد عمومی باشد؛ redirect، retry خودکار و bypass TLS در runtime ممنوع‌اند. fixture شبکه فقط داخل تست مجاز است.
+- صدور join token حضور محسوب نشود؛ timeout موتور وضعیت نامطمئن است و اتصال زنده صدا/تصویر فقط پس از آزمون واقعی مالک تأیید می‌شود. غیرفعال‌سازی enrollment خودکار kick کاربر متصل فرض نشود.
 - webhook باید JWT و hash بدنه را تأیید، replay را مهار و eventها را idempotent ثبت کند.
 - حضور از نشست‌های join/leave معتبر و session end محاسبه شود؛ چند اتصال هم‌زمان نباید زمان را چندبرابر کند.
 - موتور آزمون باید انتخاب مستند، بررسی license، تست نمره‌دهی، زمان سرور، autosave و ارسال idempotent داشته باشد.

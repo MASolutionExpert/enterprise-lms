@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0-alpha.1 — فاز ۴، اتصال PlugNMeet
+- ماژول webinar/session/participant/event با migration و constraintهای PostgreSQL؛ تنها یک جلسه باز در هر دوره.
+- ایجاد، بررسی وضعیت، پایان و صدور join token با HMAC رسمی؛ timeout به وضعیت نامطمئن تبدیل می‌شود، نه موفقیت نمایشی.
+- HTTPS با IP عمومی pinشده و اعتبارسنجی hostname/SNI؛ منع SSRF، redirect، retry خودکار و پاسخ بزرگ/فشرده.
+- ورود learner فقط با session پیامکی تأییدشده، enrollment فعال و بازه دوره؛ moderator فقط با webinars.manage در scope همان دوره.
+- JWT HS256 و hash بدنه وب‌هوک، snapshot رمزنگاری‌شده کلید هر جلسه، رویداد idempotent و پایان authoritative.
+- پنل SSR فارسی/RTL تنظیمات و عملیات وبینار، تست واقعی TLS و تست قرارداد/دسترسی روی PostgreSQL.
+- سیاست Referrer صفحه فرم same-origin برای سازگاری CSRF؛ no-referrer فقط redirect توکن، با حفظ header backend در Caddy.
+- نصب/آپدیت همان فرمان ثابت؛ PlugNMeet خارجی، آزمون و محاسبه گزارش حضور هنوز خارج این فاز هستند.
+
 ## 0.3.0-alpha.2 — اصلاح نصب و چرخه عمر داده
 - قانون انتشار prerelease در پایان هر تغییر قابل تحویل؛ stable/latest فقط با تأیید صریح مالک.
 - setup ثابت برای نصب اولیه یا update خودکار به جدیدترین release کامل preview؛ stable و نسخه دقیق اختیاری.

@@ -1,5 +1,16 @@
 # دفتر ارزیابی پکیج‌ها — 2026-12-04
 
+## فاز ۴ — PlugNMeet، بررسی دسامبر ۲۰۲۶
+
+| بخش | تصمیم | شاهد و مرز |
+|---|---|---|
+| Python SDK PlugNMeet | plugnmeet-sdk 1.0.2، Apache-2.0 — فعلاً رد | مخزن vector-mj/plugnmeet-sdk commit `87b9c6bc8657e350d2cc1bd616b1c32e78928c10`، Python>=3.8، async aiohttp/attrs. source بررسی‌شده timeout محدود صریح، DNS pin/SSRF و منع redirect لازم را پوشش نمی‌دهد، ClientSession تازه و چاپ content_type دارد. برچسب Production/Stable شاهد بلوغ کافی برای الزام امنیتی ما نیست؛ درصد پوشش/بدون باگ ادعا نمی‌شود. |
+| JWT webhook | PyJWT 2.15.1، MIT — استفاده | بررسی HS256 با الگوریتم allowlist، issuer/nbf/exp و hash بدنه؛ JWT دستی نوشته نمی‌شود. |
+| HTTPS transport | urllib3 2.8.0 و certifi 2026.11.20 — استفاده | primitive بالغ pool/TLS/timeout/CA؛ adapter محدود قرارداد رسمی HMAC، مقصد عمومی pinشده، بدون redirect/retry و پاسخ bounded. موتور وبینار بازنویسی نشده است. |
+| داده/دسترسی/UI | ORM/transaction/forms/session Django و Bootstrap RTL موجود | constraintها، scoped RBAC، CSRF و rendering یکپارچه؛ بدون framework جدید یا HTTP داخلی. |
+
+منابع: https://pypi.org/project/plugnmeet-sdk/ ، https://github.com/vector-mj/plugnmeet-sdk ، https://pypi.org/project/PyJWT/ ، https://github.com/jpadilla/pyjwt . قرارداد official docs/server/protocol و SDK PHP مطابق [PLUGNMEET.md](PLUGNMEET.md) مقایسه شد؛ تفاوت created_at رشته‌ای source و createdAt عددی مستندات در receiver تست شده است. glue کوچک روی پکیج بالغ به SDK فاقد کنترل‌های ضروری ترجیح دارد؛ هیچ fork بی‌دلیل اضافه نشد.
+
 ## اصلاح نصاب — 2026-12-08
 - مستندات رسمی Docker Compose named volumes و GitHub REST Releases دوباره بررسی شدند: volume از کانتینر مستقل است و latest API پیش‌انتشارها را برنمی‌گرداند. کانال preview از list releases و ترتیب SemVer با شرط asset کامل استفاده می‌کند؛ بدون clone/اجرای کد آزمایش‌نشده main.
 - Docker Compose بالغ، PostgreSQL pg_dump، Bash/whiptail و Python standard library موجود حفظ شدند. افزودن Ansible/SDK GitHub/Textual به host برای این دامنه محدود پوشش کافی بدون هزینه bootstrap اضافه ندارد؛ orchestrator یا primitive رمزنگاری تازه ساخته نشد. انتخاب نسخه، کنترل asset و سیاست lifecycle glue پروژه روی API و Compose رسمی‌اند.

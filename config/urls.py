@@ -6,6 +6,7 @@ from modules.organizations.views import context
 from .admin import site
 
 urlpatterns = [
+    path("", include("modules.webinars.urls")),
     path("", include("modules.courses.urls")),
     path("", include("modules.portal.urls")),
     path("health/", views.health),

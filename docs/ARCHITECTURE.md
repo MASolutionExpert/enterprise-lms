@@ -27,7 +27,7 @@ course-scoped grant تنها روی UUID مشخص عمل می‌کند و organi
 | ۱ | هسته، PostgreSQL، RBAC، superadmin، نصب و CI/release | نصب تازه، scope isolation، backup، عدم دسترسی اپراتور به admin کل |
 | ۲ | تنظیمات رمزنگاری‌شده providerها، SMS واقعی/OTP، پنل‌های اصلی و delegation امن | OTP واقعی، تک‌مصرفی، محدودیت‌ها و role/scope enforcement |
 | ۳ | دوره، enrollment، شماره تکی/لیست/Excel و dashboard learner | فقط شماره مجاز دوره را می‌بیند؛ duplicate/error گزارش می‌شود |
-| ۴ | PlugNMeet، لینک حفاظت‌شده، join token و حضور قابل اتکا | تست روی سرور واقعی PlugNMeet، webhook verification و replay/idempotency |
+| ۴ | PlugNMeet، لینک حفاظت‌شده، join token و ثبت رویداد معتبر | تست روی سرور واقعی PlugNMeet، webhook verification و replay/idempotency؛ محاسبه حضور در فاز ۶ |
 | ۵ | انتخاب و integration موتور آزمون معتبر، question bank، attempts و نمره | آزمایش نمره‌دهی، زمان سرور، autosave، منع پاسخ زودهنگام و duplicate submission |
 | ۶ | گزارش حضور/نمره و Excel با privacy و formula protection | reconcile رویدادها و export مطابق scope اپراتور |
 | ۷ | مرحله آخر: cleanup، hardening، performance، restore و مستندات کامل | تأیید مالک، آزمون بار/restore و release پایدار نهایی |
@@ -37,7 +37,7 @@ course-scoped grant تنها روی UUID مشخص عمل می‌کند و organi
 ## سیاست integration و داده
 - secretهای PlugNMeet و SMS در فاز ۲ با cryptography و کلید مستقل deployment encrypted-at-rest هستند؛ مقدار آنها در UI یا log بازنمایی نمی‌شود.
 - API خارجی از backend فراخوانی می‌شود؛ کلید به UI یا learner نمی‌رود.
-- API و PostgreSQL internal هستند؛ فقط worker همان image برای SMS egress دارد. اتصال عملیاتی PlugNMeet در فاز چهارم هنوز به سیاست egress و کنترل SSRF مخصوص آن نیاز دارد.
+- PostgreSQL فقط در شبکه internal است. api در شبکه internal و public برای خروج HTTPS به PlugNMeet قرار دارد، اما هیچ پورت host منتشر نمی‌کند؛ ورودی تنها از Caddy است. worker برای SMS خروج شبکه دارد. adapter وبینار همه IPهای DNS را عمومی بررسی و اتصال TLS را به IP انتخاب‌شده با hostname/SNI اصلی pin می‌کند؛ redirect/retry ممنوع‌اند. شبکه public نام شبکه Compose است، نه مجوز دسترسی عمومی به پورت api.
 - OTP برای شماره فاقد enrollment پاسخ عمومی می‌دهد ولی حساب/کلاس مجاز ایجاد نمی‌کند؛ ارسال انبوه و هزینه پیامک کنترل شود.
 - نام ورودی آزمون نباید هویت تلفنی تأییدشده را تغییر دهد؛ survey پیش از آزمون فقط تکمیل profile است.
 - حضور، جلسه رسانه‌ای و attempt آزمون رکوردهای مستقل با foreign key به enrollment و organization خواهند داشت.

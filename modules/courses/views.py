@@ -33,6 +33,7 @@ def context(request, course):
         "course": course,
         "can_edit": can_manage(request.user, course, "courses.manage"),
         "can_enroll": can_manage(request.user, course, "enrollments.manage"),
+        "can_webinar": can_manage(request.user, course, "webinars.manage"),
     }
 
 
@@ -43,7 +44,7 @@ def course_list(request, organization_id):
     can_create = has_capability(request.user, "courses.manage", organization)
     if not courses.exists() and not any(
         has_capability(request.user, c, organization)
-        for c in ("courses.read", "courses.manage", "enrollments.manage")
+        for c in ("courses.read", "courses.manage", "enrollments.manage", "webinars.manage")
     ):
         raise Http404
     return render(
@@ -186,6 +187,17 @@ def learner_detail(request, course_id):
     if request.session.get("auth_method") != "sms" or not request.user.is_verified():
         return redirect("portal:login")
     enrollment = get_object_or_404(learner_enrollments(request.user), course_id=course_id)
+    from modules.webinars.models import Webinar
+
+    webinar = Webinar.objects.filter(course=enrollment.course, enabled=True).first()
+    webinar_session = webinar.sessions.filter(state="active").first() if webinar else None
     return render(
-        request, "courses/learner.html", {**portal_context(request), "course": enrollment.course}
+        request,
+        "courses/learner.html",
+        {
+            **portal_context(request),
+            "course": enrollment.course,
+            "webinar": webinar,
+            "webinar_session": webinar_session,
+        },
     )

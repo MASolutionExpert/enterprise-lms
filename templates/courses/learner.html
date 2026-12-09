@@ -3,5 +3,9 @@
 {% block content %}
 <div class="page-heading"><div><span class="eyebrow text-teal">دوره من</span><h1>{{ course.title }}</h1><p>{{ course.organization.name }}</p></div><a href="{% url 'portal:dashboard' %}">بازگشت به دوره‌های من</a></div>
 <section class="panel"><h2>درباره دوره</h2><p class="course-description">{{ course.description|linebreaksbr|default:'توضیحی ثبت نشده است.' }}</p><dl><dt>شروع (UTC)</dt><dd>{{ course.starts_at|date:'Y/m/d H:i'|default:'تعیین نشده' }}</dd><dt>پایان (UTC)</dt><dd>{{ course.ends_at|date:'Y/m/d H:i'|default:'تعیین نشده' }}</dd></dl></section>
-<aside class="phase-note mt-4"><div><h2 class="h6">ثبت‌نام شما فعال است</h2><p>اتصال کلاس آنلاین در فاز چهارم و آزمون در فاز پنجم افزوده می‌شوند؛ در این نسخه لینک ورود به وبینار یا آزمون صادر نمی‌شود.</p></div></aside>
+<section class="panel mt-4"><div class="panel-heading"><div><span class="eyebrow text-teal">کلاس آنلاین</span><h2>ورود به وبینار دوره</h2></div><span class="pill">ثبت‌نام شما فعال است</span></div>
+{% if webinar_session %}<p>اتاق آماده است. هنگام ورود، مجوز ثبت‌نام و زمان دوره دوباره بررسی می‌شوند.</p><form method="post" action="{% url 'webinars:join' course.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">ورود به کلاس آنلاین</button></form>
+{% elif webinar %}<p>مدرس هنوز اتاق فعال را آماده نکرده است. بعد از اعلام شروع جلسه، این صفحه را دوباره باز کنید.</p>
+{% else %}<p>وبینار این دوره هنوز فعال نشده است.</p>{% endif %}
+<p class="field-note mt-3">شماره تماس شما به‌عنوان شناسه عمومی اتاق ارسال نمی‌شود. آزمون در فاز پنجم افزوده می‌شود.</p></section>
 {% endblock %}
