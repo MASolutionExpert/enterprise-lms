@@ -171,9 +171,9 @@ packaging==26.4 \
     # via
     #   django-csp
     #   gunicorn
-phonenumbers==9.0.44 \
-    --hash=sha256:8fddbbf98e6b7c4be02f96c132df6b9b1ff6a6976e6a338155bc79c04e5a509e \
-    --hash=sha256:91f44c4085afcb86418b6339502a0957cd643238fad23dee314ea2008c0eaaa4
+phonenumbers==9.0.45 \
+    --hash=sha256:2bfce602d4256317daedaf54749d09c37dca6013f2d35b6c640b763206f93b80 \
+    --hash=sha256:965de6fdf10f5f6f2278154ad461713204f75e197f9fa8244710c52808a48794
     # via enterprise-lms
 psycopg==3.3.9 \
     --hash=sha256:87c1d85c3e0e88e811d3c0b3808f947bd967c6faf34af6cd86fd021f77793d6c \
