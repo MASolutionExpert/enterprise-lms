@@ -1,0 +1,7 @@
+{% extends 'portal/base.html' %}
+{% load django_bootstrap5 %}
+{% block title %}ورود به آزمون | {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">آزمون دوره · هویت تأییدشده</span><h1>{{ exam.title }}</h1><p>{{ course.title }}</p></div><a href="{% url 'courses:learner' course.pk %}">بازگشت به دوره</a></div>
+<section class="panel exam-entry"><p>{{ exam.instructions|linebreaksbr }}</p><div class="exam-summary"><span>{{ exam.duration_minutes }} دقیقه</span><span>حد قبولی {{ exam.pass_percent }}٪</span><span>یک نوبت پاسخ‌گویی</span></div><p>از لحظه شروع، زمان روی سرور محاسبه می‌شود؛ خروج از صفحه زمان را متوقف نمی‌کند. پاسخ ثبت‌نشده امتیاز ندارد. گزینه‌های درست نمایش داده نمی‌شوند.</p>{% if existing %}<p>نوبت شما قبلاً شروع شده است؛ نوبت جدید ایجاد نمی‌شود.</p><a class="btn btn-primary" href="{% url 'exams:attempt' existing.pk %}">ادامه آزمون یا مشاهده نتیجه</a>{% else %}<form method="post">{% csrf_token %}{% bootstrap_form form %}<button class="btn btn-primary" type="submit">تأیید مشخصات و شروع زمان آزمون</button></form>{% endif %}</section>
+{% endblock %}

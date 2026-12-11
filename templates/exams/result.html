@@ -1,0 +1,6 @@
+{% extends 'portal/base.html' %}
+{% block title %}نتیجه آزمون | {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">نتیجه قطعی نوبت شما</span><h1>{{ exam.title }}</h1><p>{{ attempt.display_name }} · {{ attempt.get_status_display }}</p></div><a href="{% url 'courses:learner' course.pk %}">بازگشت به دوره</a></div>
+<section class="panel exam-result"><span class="pill {% if attempt.passed %}status-pill{% endif %}">{% if attempt.passed %}قبول{% else %}نرسیدن به حد قبولی{% endif %}</span><strong class="exam-result-score">{{ attempt.percent }}٪</strong><p>{{ attempt.score }} از {{ attempt.total_points }} امتیاز · حد قبولی {{ exam.pass_percent }}٪</p><p>پایان (UTC): {{ attempt.finished_at|date:'Y/m/d H:i' }}</p><p class="field-note">نتیجه از پاسخ‌های ثبت‌شده روی سرور محاسبه شده است؛ ارسال دوباره آن را تغییر نمی‌دهد. کلید پاسخ منتشر نمی‌شود. گزارش تجمیعی اپراتور در فاز ششم اضافه می‌شود.</p></section>
+{% endblock %}

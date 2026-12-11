@@ -1155,3 +1155,17 @@ p {
     animation: none !important;
   }
 }
+.exam-card { padding: 1.2rem 0; border-bottom: 1px solid var(--line, #dce5ee); overflow-wrap: anywhere; }
+.exam-card h3, .exam-card h2 { font-size: 1.1rem; line-height: 1.8; }
+.exam-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.2rem; }
+.exam-question { padding: 1.5rem 0; border-bottom: 1px solid #dce5ee; min-width: 0; }
+.exam-question legend { font-size: 1.05rem; line-height: 1.9; font-weight: 600; overflow-wrap: anywhere; }
+.exam-question label { display: block; padding: .6rem; line-height: 1.8; cursor: pointer; }
+.exam-question input { margin-inline-end: .6rem; }
+.exam-clock { background: #10283f; color: white; padding: .9rem 1.4rem; border-radius: 12px; flex-shrink: 0; }
+.exam-clock span { display: block; font-size: .8rem; }
+.exam-clock strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.exam-submit-bar, .exam-summary { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-block: 1.3rem; }
+.exam-result { text-align: center; }
+.exam-result-score { display: block; font-size: clamp(2.5rem, 8vw, 4rem); color: #067c78; padding: 1rem; }
+.exam-entry { max-width: 850px; }

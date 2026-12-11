@@ -1,5 +1,20 @@
 # دفتر ارزیابی پکیج‌ها — 2026-12-04
 
+## فاز ۵ — آزمون، بررسی 2026-12-10
+
+| گزینه | تصمیم | شاهد/محدودیت |
+|---|---|---|
+| django-quiz-app 0.5.1 | رد نسخه بررسی‌شده | MIT، مخزن tomwalker/django_quiz commit `63e61cb57868c33c3c5bd0c0f360b12ae19d367f`. setup حداقل Django 1.8.19 و Python 2.6/2.7 دارد؛ source از ugettext_lazy و is_authenticated() حذف‌شده استفاده می‌کند. با Django 5.2/Python 3.13 سازگاری ادعا نمی‌شود؛ مدل sitting مجوز tenant/enrollment و autosave revision پروژه را پوشش نمی‌دهد. |
+| django-survey-and-report 1.5.0 | رد برای موتور آزمون این پروژه | release 2026-09-27، source Pierre-Sassoulas/django-survey commit `6ce5592deeacea10bee2f1612dbde55055070091`. survey بالغ با login و multi-step است، اما timed attempt، کلید درست/نمره‌دهی سازمانی و scope ما را پوشش نمی‌دهد. LICENSE source، AGPL-3.0 است؛ انتخاب license پروژه هنوز با مالک است و وابستگی copyleft بدون تصمیم مالک تحمیل نمی‌شود. این رد ادعای باگ‌داربودن پکیج نیست. |
+| django-survey 0.0.3 / django-quiz 1.0 | بدون استفاده | metadata/maintenance و artifact قابل اتکا برای نیاز حاضر کافی نیستند؛ django-survey release ۲۰۱۱ و URL قدیمی code.google دارد. نام پکیج شاهد اعتبار نیست. |
+| django-formtools 2.7 | استفاده | BSD، release 2026-07-09، Django>=5.2؛ source commit `93d2de65874e8cc73207f3bcb886f029ae03512a` بررسی شد. FormPreview اعتبارسنجی، preview و revalidation/HMAC را فراهم می‌کند؛ form الحاقی فقط انتخاب‌های کاربر را دارد، نه کلید درست. signature با primitive salted_hmac Django به user/attempt متصل می‌شود. |
+| ساخت/validation/persistence | Django فرم، formset و ORM/transaction موجود | تولید فرم سؤال/گزینه، محدودیت count، row lock، constraint و CSRF از framework بالغ. engine چندمرحله‌ای از پکیج، دامنه امتحان از سرویس‌های پروژه است؛ موتور رسانه یا framework فرم از صفر نوشته نشده. |
+| زمان/پردازش expiry | timezone Django و django-q2 موجود | deadline ثابت سرور، job دقیقه‌ای، lazy expiry و finalization idempotent؛ زمان مرورگر مرجع قبولی نیست. |
+
+FormPreview «موتور کامل آزمون آماده» نیست؛ زمان‌بندی، scoring، immutability، tenant/RBAC و revision قواعد دامنه اختصاصی هستند و صادقانه همین‌طور معرفی می‌شوند. هیچ گزینه بررسی‌شده پوشش امن ۸۰٪ نیاز را اثبات نکرد؛ برای رسیدن به عدد دلخواه، ضعف امنیت یا ناسازگاری پنهان نشد و fork بی‌دلیل ساخته نشد. `form_hmac` فقط داده فرم انتخاب کاربر را pickle.dumps می‌کند؛ داده شبکه pickle.loads نمی‌شود. کلید پاسخ وارد آن فرم یا signature نیست.
+
+منابع بررسی: https://pypi.org/project/django-formtools/ ، https://django-formtools.readthedocs.io/en/latest/preview.html ، https://github.com/jazzband/django-formtools ، https://pypi.org/project/django-survey-and-report/ ، https://github.com/Pierre-Sassoulas/django-survey ، https://pypi.org/project/django-quiz-app/ ، https://github.com/tomwalker/django_quiz . نسخه نصب مرجع `uv.lock` است؛ «بدون باگ» تضمین نمی‌شود.
+
 ## فاز ۴ — PlugNMeet، بررسی دسامبر ۲۰۲۶
 
 | بخش | تصمیم | شاهد و مرز |

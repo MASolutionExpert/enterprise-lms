@@ -1,0 +1,7 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}تأیید نهایی | {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">مرور و تأیید پاسخ‌ها</span><h1>{{ exam.title }}</h1><p>بعد از ارسال نهایی پاسخ‌ها قفل می‌شوند. هیچ گزینه درست یا نمره‌ای پیش از ارسال نمایش داده نمی‌شود.</p></div><div class="exam-clock" data-exam-clock data-deadline="{{ deadline }}" data-server-now="{{ server_now }}"><span>زمان باقی‌مانده</span><strong>در حال محاسبه…</strong></div></div>
+<section class="panel"><form method="post">{% csrf_token %}<input type="hidden" name="{{ stage_field }}" value="2"><input type="hidden" name="{{ hash_field }}" value="{{ hash_value }}">{% for field in form %}{{ field.as_hidden }}{% endfor %}{% for row in preview_answers %}<article class="exam-card"><h2>{{ row.label }}</h2>{% if row.selected %}<ul>{% for text in row.selected %}<li>{{ text }}</li>{% endfor %}</ul>{% else %}<p>بدون پاسخ؛ امتیاز صفر.</p>{% endif %}</article>{% endfor %}<button class="btn btn-success" type="submit">ارسال نهایی و مشاهده نتیجه</button> <a class="btn btn-outline-secondary" href="{% url 'exams:attempt' attempt.pk %}">بازگشت به پاسخ‌های ذخیره‌شده</a></form><p class="field-note mt-3">اگر زمان تمام شود فقط پاسخ‌های قبلاً ذخیره‌شده محاسبه می‌شوند؛ زمان مرور نیز جزو زمان آزمون است.</p></section><script src="{% static 'portal/exams.js' %}" defer></script>
+{% endblock %}

@@ -4,7 +4,7 @@
 
 برای هسته، Django LTS انتخاب شد: authentication، password hashing، CSRF، migration و admin بر ابزار نگهداری‌شده متکی هستند. API با DRF، persistence با PostgreSQL و deployment با Docker Compose/Gunicorn/Caddy است. modular monolith برای شروع، مرز دامنه‌ای مستقل را بدون هزینه microserviceهای زودهنگام فراهم می‌کند.
 
-ماژول‌های فعلی: identity، organizations، access، audit، integrations و portal؛ ماژول‌های بعدی: courses، enrollments، webinars، assessments و reports. تصمیم تأییدشده فرانت: Django SSR Modular Monolith با Template/Form و Bootstrap RTL محلی؛ شرح ADR-002-SSR-PACKAGE-FIRST.md مرجع است.
+ماژول‌های فعلی: identity، organizations، access، audit، integrations، portal، courses (شامل enrollment)، webinars و exams؛ ماژول reports فاز بعد است. تصمیم تأییدشده فرانت: Django SSR Modular Monolith با Template/Form و Bootstrap RTL محلی؛ شرح ADR-002-SSR-PACKAGE-FIRST.md مرجع است.
 
 ساختار نهایی مسیرها و UI ممکن است با نیازهای تکمیلی اصلاح شود؛ backend، migration و test قبل از UI الزام ثابت است.
 

@@ -1,0 +1,9 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}پاسخ‌گویی | {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">آزمون در حال پاسخ‌گویی</span><h1>{{ exam.title }}</h1><p>{{ attempt.display_name }} · {{ course.title }}</p></div><div class="exam-clock" data-exam-clock data-deadline="{{ deadline }}" data-server-now="{{ server_now }}"><span>زمان باقی‌مانده</span><strong>در حال محاسبه…</strong></div></div>
+<section class="panel"><p>{{ exam.instructions|linebreaksbr }}</p><p class="field-note">تک‌گزینه‌ای: یک گزینه؛ چندگزینه‌ای: همه پاسخ‌های درست. پاسخ‌ها با JavaScript خودکار ذخیره می‌شوند؛ وضعیت ثبت را بررسی کنید. بدون JavaScript، ارسال نهایی همه پاسخ‌ها را ذخیره می‌کند.</p>
+<form method="post" id="exam-answer-form" data-autosave-url="{% url 'exams:autosave' attempt.pk %}">{% csrf_token %}<input type="hidden" name="{{ stage_field }}" value="1">{{ form.revision }}{{ form.non_field_errors }}{% for field in form %}{% if field.name != 'revision' %}<fieldset class="exam-question"><legend>{{ field.label }}</legend>{{ field.errors }}{{ field }}</fieldset>{% endif %}{% endfor %}<div class="exam-submit-bar"><p id="exam-save-status" role="status" aria-live="polite">آخرین پاسخ‌های ثبت‌شده بارگذاری شدند.</p><button class="btn btn-primary" type="submit">مرور پاسخ‌ها پیش از ارسال نهایی</button></div></form></section>
+<script src="{% static 'portal/exams.js' %}" defer></script>
+{% endblock %}

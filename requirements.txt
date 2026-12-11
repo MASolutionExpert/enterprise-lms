@@ -120,6 +120,7 @@ django==5.2.20 \
     # via
     #   django-bootstrap5
     #   django-csp
+    #   django-formtools
     #   django-otp
     #   django-picklefield
     #   django-q2
@@ -132,6 +133,10 @@ django-bootstrap5==26.4 \
 django-csp==4.0 \
     --hash=sha256:b27010bb702eb20a3dad329178df2b61a2b82d338b70fbdc13c3a3bd28712833 \
     --hash=sha256:d5a0a05463a6b75a4f1fc1828c58c89af8db9364d09fc6e12f122b4d7f3d00dc
+    # via enterprise-lms
+django-formtools==2.7 \
+    --hash=sha256:06e4ab1f9c999f5b2ec6670cb2d51b77117599f4f17c5855f38de158b1c7f247 \
+    --hash=sha256:52b30c08571108023937e4b5d96a5cc35282ff0a2e51630aeea00e27d723d3ac
     # via enterprise-lms
 django-otp==1.7.5 \
     --hash=sha256:475d4111e07d61616996f098d08d29884da6397273a11f53c1b8e8c75d27e1dc \

@@ -55,6 +55,15 @@ class Command(BaseCommand):
                 "repeats": -1,
             },
         )
+        Schedule.objects.get_or_create(
+            name="lms-exam-expiry",
+            defaults={
+                "func": "modules.exams.services.finalize_expired_attempts",
+                "schedule_type": Schedule.MINUTES,
+                "minutes": 1,
+                "repeats": -1,
+            },
+        )
         self.stdout.write(
             self.style.SUCCESS("Access catalog seeded; existing role grants preserved")
         )

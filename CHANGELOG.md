@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-alpha.1 — فاز ۵، آزمون
+- بررسی source/license گزینه‌های quiz/survey؛ استفاده از django-formtools 2.7 برای preview/revalidation و Django forms/formset/ORM؛ نه ادعای پوشش ۸۰٪ اثبات‌نشده.
+- Exam/Question/Choice/Attempt/Answer با migration و constraintهای PostgreSQL، یک نوبت کاربر و ساختار منتشرشده غیرقابل ویرایش.
+- تک‌گزینه‌ای/چندگزینه‌ای، ۱..۱۰۰ سؤال و ۲..۸ گزینه، امتیاز دقیق مجموعه درست؛ بدون نمره منفی/جزئی.
+- ورودی نام/شماره با OTP واقعی و enrollment، scope exams.manage و منع IDOR؛ کلید پاسخ در صفحات/JSON فراگیر نیست.
+- autosave اتمیک و revision ضد بازنویسی، مرور HMAC متصل به user/attempt، ارسال idempotent و نمره فقط server-side.
+- deadline سرور با سقف پایان دوره/آزمون، expiration از داده ذخیره‌شده و job واقعی django-q2؛ پنل RTL responsive و نتیجه خصوصی.
+- نصب/آپدیت همان فرمان قبلی با حفظ DB/volume/کلیدها؛ گزارش تجمیعی و Excel هنوز فاز بعد هستند.
+
 ## 0.4.0-alpha.1 — فاز ۴، اتصال PlugNMeet
 - ماژول webinar/session/participant/event با migration و constraintهای PostgreSQL؛ تنها یک جلسه باز در هر دوره.
 - ایجاد، بررسی وضعیت، پایان و صدور join token با HMAC رسمی؛ timeout به وضعیت نامطمئن تبدیل می‌شود، نه موفقیت نمایشی.

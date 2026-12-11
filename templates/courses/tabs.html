@@ -2,5 +2,6 @@
   <a href="{% url 'courses:detail' organization.pk course.pk %}">مشخصات دوره</a>
   {% if can_enroll %}<a href="{% url 'courses:participants' organization.pk course.pk %}">فراگیران مجاز</a>{% endif %}
   {% if can_webinar %}<a href="{% url 'webinars:settings' organization.pk course.pk %}">کلاس آنلاین</a>{% endif %}
+  {% if can_exam %}<a href="{% url 'exams:new' organization.pk course.pk %}">آزمون‌ها</a>{% endif %}
 </nav>
-<p class="text-muted small">آزمون در فاز پنجم و گزارش حضور و نمرات در فاز ششم اضافه می‌شوند.</p>
+<p class="text-muted small">گزارش تجمیعی حضور و نمرات در فاز ششم اضافه می‌شود.</p>

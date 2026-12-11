@@ -7,5 +7,6 @@
 {% if webinar_session %}<p>اتاق آماده است. هنگام ورود، مجوز ثبت‌نام و زمان دوره دوباره بررسی می‌شوند.</p><form method="post" action="{% url 'webinars:join' course.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">ورود به کلاس آنلاین</button></form>
 {% elif webinar %}<p>مدرس هنوز اتاق فعال را آماده نکرده است. بعد از اعلام شروع جلسه، این صفحه را دوباره باز کنید.</p>
 {% else %}<p>وبینار این دوره هنوز فعال نشده است.</p>{% endif %}
-<p class="field-note mt-3">شماره تماس شما به‌عنوان شناسه عمومی اتاق ارسال نمی‌شود. آزمون در فاز پنجم افزوده می‌شود.</p></section>
+<p class="field-note mt-3">شماره تماس شما به‌عنوان شناسه عمومی اتاق ارسال نمی‌شود.</p></section>
+<section class="panel mt-4"><h2>آزمون‌های دوره</h2>{% for item in exam_entries %}<article class="exam-card"><h3>{{ item.exam.title }}</h3><p>{{ item.exam.duration_minutes }} دقیقه · حد قبولی {{ item.exam.pass_percent }}٪ · یک نوبت پاسخ‌گویی</p>{% if item.attempt %}<a class="btn btn-primary" href="{% url 'exams:attempt' item.attempt.pk %}">ادامه آزمون یا مشاهده نتیجه</a>{% else %}<a class="btn btn-primary" href="{% url 'exams:enter' item.exam.pk %}">ورود به آزمون</a>{% endif %}</article>{% empty %}<p>آزمون منتشرشده یا نتیجه‌ای برای این دوره ندارید.</p>{% endfor %}</section>
 {% endblock %}

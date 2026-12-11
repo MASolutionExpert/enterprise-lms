@@ -1,0 +1,7 @@
+{% extends 'portal/base.html' %}
+{% load django_bootstrap5 %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow text-teal">بانک سؤال · پیش‌نویس</span><h1>{{ exam.title }}</h1></div><a href="{% url 'exams:manage' organization.pk course.pk exam.pk %}">بازگشت به آزمون</a></div>
+{% include 'courses/tabs.html' %}
+<section class="panel"><form method="post">{% csrf_token %}{% bootstrap_form form %}<h2>گزینه‌ها و پاسخ درست</h2><p>حداقل دو گزینه متفاوت بنویسید. تک‌گزینه‌ای دقیقاً یک پاسخ درست دارد. برای حذف گزینه، کادر حذف را علامت بزنید.</p>{{ choices.management_form }}{{ choices.non_form_errors }}<div class="exam-choice-grid">{% for choice in choices %}<fieldset class="exam-card"><legend>گزینه {{ forloop.counter }}</legend>{% bootstrap_form choice %}</fieldset>{% endfor %}</div><button class="btn btn-primary" type="submit">ذخیره سؤال و گزینه‌ها</button></form></section>
+{% endblock %}
