@@ -42,6 +42,8 @@ def management_courses(user, organization):
         "enrollments.manage",
         "webinars.manage",
         "exams.manage",
+        "reports.read",
+        "reports.export",
     )
     if any(has_capability(user, code, organization) for code in codes):
         return qs

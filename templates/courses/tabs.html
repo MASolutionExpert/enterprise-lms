@@ -3,5 +3,5 @@
   {% if can_enroll %}<a href="{% url 'courses:participants' organization.pk course.pk %}">فراگیران مجاز</a>{% endif %}
   {% if can_webinar %}<a href="{% url 'webinars:settings' organization.pk course.pk %}">کلاس آنلاین</a>{% endif %}
   {% if can_exam %}<a href="{% url 'exams:new' organization.pk course.pk %}">آزمون‌ها</a>{% endif %}
+  {% if can_report %}<a href="{% url 'reports:course' organization.pk course.pk %}">گزارش حضور و نمرات</a>{% endif %}
 </nav>
-<p class="text-muted small">گزارش تجمیعی حضور و نمرات در فاز ششم اضافه می‌شود.</p>

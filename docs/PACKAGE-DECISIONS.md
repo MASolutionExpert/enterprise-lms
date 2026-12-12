@@ -1,5 +1,12 @@
 # دفتر ارزیابی پکیج‌ها — 2026-12-04
 
+## فاز ۶ — بررسی گزارش، 2026-12-11
+- metadata PyPI و مستند رسمی openpyxl دوباره بررسی شدند: نسخه فعلی 3.1.5، license MIT و write_only/WriteOnlyCell برای تولید XLSX با حافظه محدود. نسخه قفل‌شده موجود حفظ شد؛ نوشتن ZIP/XML یا engine Excel از صفر نداریم.
+- مستند جاری django-import-export نیز بررسی شد؛ ابزار معتبر برای Resource/admin import/export است و تنظیم IMPORT_EXPORT_ESCAPE_FORMULAE_ON_EXPORT دارد. گزارش این پروژه aggregation بین Enrollment/رویداد/Attempt با scope و فایل چندبرگه است، نه export عمومی مدل. افزودن Resource/tablib برای این خروجی محدود ضروری نیست؛ openpyxl مناسب‌تر و از قبل موجود است. این تصمیم به معنی معیوب‌بودن پکیج نیست.
+- حضور glue دامنه‌ای روی رویدادهای معتبر Django ORM و datetime استاندارد است: pairing SID، union بازه‌ها، سقف جلسه، گزارش موقت و خطای حجم. پکیج Excel این قواعد RBAC/حضور را پوشش نمی‌دهد؛ ادعای engine آماده با پوشش ۸۰٪ یا تضمین بدون باگ نداریم.
+- دفاع formula injection علاوه بر نوع text، پیشوندهای خطرناک پس از whitespace را escape می‌کند؛ سلول‌های نام/شماره/عنوان و numeric نمره با بازخوانی فایل واقعی تست می‌شوند. موتور موجود همراه defusedxml برای ورودی Excel فاز ۳ حفظ شد.
+- منابع: https://pypi.org/project/openpyxl/ ، https://openpyxl.readthedocs.io/en/3.1/optimized.html ، https://django-import-export.readthedocs.io/en/stable/installation.html . metadata PyPI، source نصب‌شده WriteOnlyCell/worksheet و مستند official بررسی شدند؛ audit نهایی و CI مستقل باقی می‌مانند.
+
 ## فاز ۵ — آزمون، بررسی 2026-12-10
 
 | گزینه | تصمیم | شاهد/محدودیت |

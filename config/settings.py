@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "modules.webinars",
     "formtools",
     "modules.exams",
+    "modules.reports",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

@@ -35,6 +35,7 @@ def context(request, course):
         "can_enroll": can_manage(request.user, course, "enrollments.manage"),
         "can_webinar": can_manage(request.user, course, "webinars.manage"),
         "can_exam": can_manage(request.user, course, "exams.manage"),
+        "can_report": can_manage(request.user, course, "reports.read"),
     }
 
 
@@ -51,6 +52,8 @@ def course_list(request, organization_id):
             "enrollments.manage",
             "webinars.manage",
             "exams.manage",
+            "reports.read",
+            "reports.export",
         )
     ):
         raise Http404

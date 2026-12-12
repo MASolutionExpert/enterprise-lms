@@ -93,3 +93,6 @@ class WebinarEvent(models.Model):
     participant_sid = models.CharField(max_length=100, blank=True)
     payload_digest = models.CharField(max_length=64)
     received_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["session", "occurred_at"], name="webinar_event_report_idx")]

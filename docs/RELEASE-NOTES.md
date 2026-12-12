@@ -1,14 +1,14 @@
-# v0.5.0-alpha.1 — فاز ۵، آزمون سازمانی
+# v0.6.0-alpha.1 — فاز ۶، گزارش حضور و نمرات
 
-پیش‌انتشار پس از CI موفق؛ stable/latest فقط با تأیید مالک. مرحله بعد گزارش تجمیعی/Excel است، نه cleanup نهایی.
+پیش‌انتشار پس از CI موفق؛ stable/latest فقط با تأیید مالک. مرحله بعد فاز ۷، مرحله آخر است و بدون تأیید جداگانه شروع نمی‌شود.
 
 ## تغییرات
-- ماژول Exam/Question/Choice/Attempt/Answer با migration/constraint PostgreSQL؛ ساخت آزمون و بانک سؤال در تب دوره با RBAC scoped.
-- تک/چندگزینه‌ای، امتیاز وزن‌دار مجموعه دقیق، انتشار با ساختار قفل‌شده و یک نوبت فرد؛ کلید درست فقط مدیریت.
-- ورودی نام/شماره OTP تأییدشده و enrollment فعال؛ deadline واقعی سرور و سقف پایان دوره/آزمون، نه زمان client.
-- django-formtools 2.7 برای مرور/تأیید با HMAC متصل به user/attempt و revalidation؛ package-first با رد مستند گزینه‌های ناسازگار/نامناسب.
-- autosave اتمیک با revision، منع lost update، ارسال/expiry idempotent، job دقیقه‌ای django-q2 و نتیجه خصوصی واقعی.
-- SSR فارسی/RTL responsive با دارایی محلی؛ بدون frontend server/API bridge. گزارش تجمیعی و Excel هنوز فاز ۶ هستند.
+- تب گزارش دوره با reports.read و خروجی مستقل reports.export؛ هر دو برای export لازم‌اند. فراگیر و scope دیگر ممنوع‌اند.
+- حضور واقعی از رویدادهای معتبر؛ pairing اتصال، union هم‌پوشانی، reconnect و رویداد دیررس، سقف پایان جلسه و نتیجه موقت جلسه باز.
+- نمرات واقعی Attempt نهایی با نام/شماره و حفظ ثبت‌نام لغوشده؛ نوبت فعال یا شرکت‌نکرده نمره خالی دارد، نه صفر نمایشی.
+- فیلتر نام/شماره، ثبت‌نام، جلسه و آزمون؛ UI ۵۰ نفر در هر صفحه و Excel تمام داده منطبق با سقف امن.
+- openpyxl موجود برای ۴ برگه فارسی/RTL، header ثابت، شماره text و دفاع formula injection؛ دانلود POST/CSRF، throttle، audit و no-store.
+- migration فقط ایندکس رویداد PostgreSQL را اضافه می‌کند؛ داده و volumeها پاک نمی‌شوند. package runtime جدیدی اضافه نشده است.
 
 ## نصب اولیه یا آپدیت
 روی terminal سرور Ubuntu 24.04 با sudo همان فرمان ثابت را اجرا کنید:
@@ -19,7 +19,7 @@ if ! command -v curl >/dev/null || ! test -s /etc/ssl/certs/ca-certificates.crt;
 curl -fsSL --retry 3 --proto "=https" https://raw.githubusercontent.com/MASolutionExpert/enterprise-lms/main/scripts/setup.sh | bash'
 ```
 
-نصاب preview کامل و checksum را دریافت، backup اجباری و migration اجرا می‌کند؛ PostgreSQL 17 و named volume/.env/project حفظ می‌شوند. django-formtools داخل image و expiry schedule با seed_access نصب می‌شوند؛ pip/Node دستی لازم نیست. backup خارج سرور نگه دارید.
+نصاب preview کامل و checksum را دریافت، backup اجباری و migration اجرا می‌کند؛ PostgreSQL 17 و named volume/.env/project حفظ می‌شوند. وابستگی‌ها داخل image هستند؛ pip/Node دستی لازم نیست. backup خارج سرور نگه دارید؛ ایندکس جدول بزرگ در پنجره نگهداری ساخته شود.
 
 ## پذیرش
-راهنمای کامل، قواعد امتیاز و تست سرور واقعی در [PHASE-5.md](PHASE-5.md) و انتخاب پکیج‌ها در [PACKAGE-DECISIONS.md](PACKAGE-DECISIONS.md) است. تست محلی/CI جای OTP واقعی و نصب سرور مالک نیست. بدون JavaScript، پاسخ/مرور/ارسال کار می‌کند اما autosave ندارید؛ بعد از deadline فقط داده ذخیره‌شده نمره می‌گیرد. چند نوبت، تشریحی، randomization و proctoring خارج این فاز هستند.
+راهنمای قواعد حضور، سقف‌ها و پذیرش در docs/PHASE-6.md مخزن همین tag است. «غایب» یعنی بدون حضور ثبت‌شده، نه اثبات دریافت همه webhookها. مدت جلسه باز موقت است؛ GET گزارش نوبت آزمون را نهایی نمی‌کند. آستانه/درصد حضور، اصلاح دستی و خروجی async بزرگ خارج این فاز هستند. ۳۵ تست جدید و مجموعه محلی ۲۲۷تستی بررسی شدند؛ CI هر tag container/persistence/bootstrap را دوباره اجرا می‌کند. تست محلی/CI جای OTP واقعی، PlugNMeet واقعی مالک یا پذیرش سرور او نیست.

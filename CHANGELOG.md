@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0-alpha.1 — فاز ۶
+- گزارش دوره با مجوز مستقل reports.read و reports.export در scope دوره/سازمان؛ کش خصوصی، CSRF، throttle و audit بدون داده شخصی.
+- محاسبه deterministic حضور از رویدادهای معتبر، مرتب‌سازی دیررس، اتصال‌های SID مستقل و union بازه‌ها؛ عدم دوبرابرشماری اتصال هم‌زمان، پایان جلسه و زمان گزارش سقف‌اند.
+- گزارش موقت/هشدار کیفیت داده، حفظ فراگیر لغوشده، نمره نهایی واقعی؛ نوبت فعال یا شرکت‌نکرده صفر نمایشی ندارد.
+- خروجی openpyxl چهاربرگه فارسی/RTL، متن امن ضد formula injection، شماره text، فیلتر مشترک و دانلود همه نتایج منطبق مستقل از صفحه.
+- ایندکس PostgreSQL session/occurred_at، صفحه‌بندی ۵۰ نفر، سقف منابع و خطای صریح به‌جای truncation.
+- ۳۵ تست جدید حضور، scope/IDOR، Excel واقعی، CSRF، لغو مجوز حین ساخت فایل، زمان/رویداد دیررس، pagination و query bound؛ راهنمای پذیرش فاز ۶.
+
 ## 0.5.0-alpha.1 — فاز ۵، آزمون
 - بررسی source/license گزینه‌های quiz/survey؛ استفاده از django-formtools 2.7 برای preview/revalidation و Django forms/formset/ORM؛ نه ادعای پوشش ۸۰٪ اثبات‌نشده.
 - Exam/Question/Choice/Attempt/Answer با migration و constraintهای PostgreSQL، یک نوبت کاربر و ساختار منتشرشده غیرقابل ویرایش.
